@@ -78,4 +78,20 @@
 | 栾诗童（T3 采集实现） | ＿＿＿＿（待本人签名） | ＿＿＿＿ |
 | 陈苗苗（T2 runtime 对接） | ＿＿＿＿（待本人签名） | ＿＿＿＿ |
 
-依据：《整体规划》第八节七项指标口径、《设计理念技术路线技术栈》6.2 节、契约①第 4 节、T2 已落地的 `runtime/context.py`、11/24 队友提交审查结论。
+### 6.1 S3 实现口径裁决（T0 · 2026-12-02）
+
+字段名、单位、七项定义均不变；以下两行只把 S1 的占位实现切到本契约已冻结的采集口径，属于实现对齐，不是口径重定。T2 / T3 如认为无法落地，须在 12/03 全量实验前提出回执，否则按本裁决执行。
+
+| 指标 | 旧口径（S1 占位实现） | S3 执行口径 | 原因 | 对结果的影响 |
+| --- | --- | --- | --- | --- |
+| `peak_rss_mb` | `bench.py` 用 `tracemalloc` 峰值，只统计 Python 堆 | openEuler 上用 `resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024` 取进程最大常驻集，单位 MB；Windows 本地调试可暂用 `tracemalloc`，但必须在 `meta.data_source` 标 `debug_tracemalloc`，不进正式图表 | 契约②第 2 节采集点写死为 `resource.getrusage`；COW 节省的是对象复制，只有进程级 RSS 才能反映真实内存占用，Python 堆峰值会漏掉运行时开销 | 数值口径变化，字段名与单位不变；S1 占位数据不得与 S3 数据混在同一张图 |
+| `sched_overhead_pct` | `runtime/scheduler.py` 用调度器 CPU 耗时 / 真实墙钟耗时 × 100 | 调度器 CPU 耗时（毫秒）/ `makespan_ms`（调度器模拟时钟总完成时间）× 100，仍为百分比 | 契约②定义为「调度器自身耗时 / 总完成时间」；旧实现把墙钟当分母，与结果里的 `makespan_ms` 不是同一时间基准，答辩时无法自洽 | 数值口径变化，字段名与单位不变；这是模拟时钟下的折算占比，不是墙钟占比，实验分析必须写清 |
+
+补充约束：
+
+- `recovery_ms` 与 `affected_tasks` 继续取 `FaultDomain.stats()`；未注入故障的 L1 与 `serial` / `naive` 基线写 `null`，不写 0。
+- `copy_count` / `copy_bytes` 继续取 `ContextStore.write()` 写入复制分支，与第 4 节定名一致。
+- `meta.data_source` 允许取值：`runtime_v1_v2_real`（正式）、`debug_tracemalloc`（Windows 调试，非正式证据）。
+- `naive` 是每 Agent 一份完整上下文的独立基线，不是 `fifo` 的别名；`fifo` 只作为 S1 历史字段名出现。
+
+依据：《整体规划》第八节七项指标口径、《设计理念技术路线技术栈》6.2 节、契约①第 4 节、T2 已落地的 `runtime/context.py`、11/24 队友提交审查结论、S3 分工文档 12/02 行。
