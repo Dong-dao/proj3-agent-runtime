@@ -1,11 +1,19 @@
 # requirements.lock —— 依赖锁定（T2 陈苗苗，2026-11-24 生成）
 # 运行时依赖：无（Python 3.11+ 标准库，红线：不引入其他第三方库）
-# 开发/测试依赖：pytest（唯一运行时第三方依赖，设计文档 5.1 节）
+# 开发/测试依赖：pytest + matplotlib（S3 run_all.sh 的 plot 步骤需要；技术栈红线允许）
 # 重建：python -m venv .venv && source .venv/bin/activate && pip install -r requirements.lock
-# 注：绘图用 matplotlib 由 T3 实验侧自行追加，不进 Runtime
+# S3 起追加 matplotlib 及其传递依赖，版本取自本机 pip freeze（2026-12-05）
 colorama==0.4.6
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.68.0
 iniconfig==2.3.1
+kiwisolver==1.5.1
+matplotlib==3.11.2
+numpy==2.5.5
 packaging==26.4
+pillow==13.0.0
 pluggy==1.7.0
+pyparsing==3.3.3
 Pygments==2.21.0
 pytest==9.2.0
