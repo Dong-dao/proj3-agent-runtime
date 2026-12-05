@@ -5,6 +5,9 @@
 
 v1（11/20）：依赖未满足不入队；同一任务不重复派发；所有状态变更经 transition()。
 v2（11/21）：排序键 (eligible, vd, seq)，关键路径长的任务靠 weight 提前。
+S3 扩展（12/01）：同一 Agent 可有多个任务在途（4 Agent 场景 S2a/S2b 同属
+agent-A2）；已 RUNNING 时的第 2+ 任务派发不产生状态变更，最后一个任务结束
+才走终态转换（I1/I2 不破坏）。调度开销分母按契约② §6.1 改为 makespan_ms。
 
 排序键（S1 冻结，契约① 第 5 节）：
     eligible = deps_ready and lag >= 0        lag = quota - used_slice（用户态配额账本）
@@ -76,6 +79,9 @@ class Scheduler:
         self.fault_domain = fault_domain
         # S2 控制指令：被 Observer pause 的 Agent 暂停派发（调度器继续推进）
         self._paused: set[str] = set()
+        # S3 多任务 Agent：同一 agent_id 可有多个任务在途（4 Agent 场景 S2a/S2b
+        # 同属 agent-A2）。agent.state 仍是唯一状态（I1），在途集合只记账不新增状态。
+        self._active_by_agent: dict[str, set[str]] = {}
 
         self._seq = 0
         self._seq_of: dict[str, int] = {}       # task_id -> 提交序号（决定论兜底）
@@ -183,11 +189,17 @@ class Scheduler:
         if agent.state == AgentState.CREATED:
             self.table.transition(task.agent_id, AgentState.READY)
             agent = self.table.get(task.agent_id)
-        if agent.state != AgentState.READY:
+        if agent.state == AgentState.RUNNING:
+            # S3 扩展：同一 Agent 的第 2+ 个并发任务——状态已是 RUNNING，
+            # 无状态变更，因此不调用 transition()（I1 仍由单一入口保证）。
+            log.debug(
+                "dispatch %s: agent %s 已 RUNNING（多任务并发），无状态转换",
+                task.task_id, task.agent_id,
+            )
+        elif agent.state != AgentState.READY:
             raise RuntimeErr(
                 E_ILLEGAL_TRANSITION,
-                f"agent {task.agent_id} 处于 {agent.state.name}，无法派发 {task.task_id}"
-                "（S1 口径：一个 Agent 同时只有一个活跃任务）",
+                f"agent {task.agent_id} 处于 {agent.state.name}，无法派发 {task.task_id}",
             )
         # lag 账本：配额透支的 Ready 任务不得派发（eligible 的 lag >= 0 条款）
         used = self._quota_used[task.task_id] + task.slice_ms
@@ -200,9 +212,11 @@ class Scheduler:
             self.table.transition(task.agent_id, AgentState.FAILED)
             self._dispatched.add(task.task_id)
             return None
-        self.table.transition(task.agent_id, AgentState.RUNNING)
+        if self.table.get(task.agent_id).state != AgentState.RUNNING:
+            self.table.transition(task.agent_id, AgentState.RUNNING)
         self._quota_used[task.task_id] = used
         self._dispatched.add(task.task_id)
+        self._active_by_agent.setdefault(task.agent_id, set()).add(task.task_id)
         self._start_time[task.task_id] = self._sim_now
         if self._first_start is None:
             self._first_start = self._sim_now
@@ -224,8 +238,8 @@ class Scheduler:
         task = self.graph.nodes[task_id]
         self._finish_time[task_id] = self._sim_now
         self._last_finish = self._sim_now
-        self.table.transition(task.agent_id, AgentState.TERMINATED)
         self._done.add(task_id)
+        self._finish_agent_task(task.agent_id, task_id, AgentState.TERMINATED)
         wait = self._start_time.get(task_id, 0.0) - self._ready_time.get(task_id, 0.0)
         log.info("complete %s (agent=%s, wait=%.1fms, finish=%.1fms)",
                  task_id, task.agent_id, max(wait, 0.0), self._sim_now)
@@ -243,8 +257,8 @@ class Scheduler:
         self._finish_time[task_id] = self._sim_now
         self._last_finish = self._sim_now
         log.warning("fail %s (agent=%s): %s", task_id, task.agent_id, reason)
-        self.table.transition(task.agent_id, AgentState.FAILED)
         self._done.add(task_id)
+        self._finish_agent_task(task.agent_id, task_id, AgentState.FAILED)
         if self.fault_domain is not None:
             self.fault_domain.record_failure(task.agent_id, reason, self._sim_now)
             downstream = self._collect_downstream(task_id)
@@ -254,6 +268,37 @@ class Scheduler:
                     "fault domain: %s 的下游 %s 登记为受影响任务",
                     task_id, sorted(downstream),
                 )
+
+    def _finish_agent_task(self, agent_id: str, task_id: str,
+                           terminal: AgentState) -> None:
+        """任务结束：仅在 Agent 无在途、无待就绪任务时才走终态转换（S3 扩展）。
+
+        S2 简化口径是一个 Agent 一个任务；S3 的 4 Agent 场景中 agent-A2 同时
+        承担 S2a/S2b/S2a-sub。多任务时保持 RUNNING（不产生状态变更），
+        终态转换仍只经 transition() 单一入口（I1/I2 不破坏）。
+        """
+        active = self._active_by_agent.setdefault(agent_id, set())
+        active.discard(task_id)
+        agent = self.table.get(agent_id)
+        if active or self._agent_has_unfinished_tasks(agent_id):
+            log.debug(
+                "agent %s 任务 %s 结束，但仍有在途/待就绪任务，保持 %s（S3 多任务 Agent）",
+                agent_id, task_id, agent.state.name,
+            )
+            return
+        if agent.state in (AgentState.TERMINATED, AgentState.FAILED):
+            log.debug("agent %s 已终态，不重复转换（I2）", agent_id)
+            return
+        self.table.transition(agent_id, terminal)
+
+    def _agent_has_unfinished_tasks(self, agent_id: str) -> bool:
+        """该 Agent 是否还有未完成任务（pending / ready / 已派发未结束）。"""
+        pending_or_ready = set(self._pending) | set(self._ready)
+        in_flight = self._dispatched - self._done
+        return any(
+            self.graph.nodes[tid].agent_id == agent_id
+            for tid in pending_or_ready | in_flight
+        )
 
     def _collect_downstream(self, task_id: str) -> set[str]:
         """传递闭包：task_id 的全部未完成下游任务（受影响任务登记用）。"""
@@ -417,10 +462,11 @@ class Scheduler:
                 if self._finish_time[tid] > rt + task.slice_ms * _DEADLINE_SLACK_FACTOR:
                     deadline_miss += 1
         agent_stats = self.table.stats()
+        # 契约② §6.1（2026-12-02 裁决）：调度器 CPU 耗时 / makespan_ms × 100。
+        # _sched_cpu 是秒，makespan 是毫秒，统一到毫秒再相除；不再用墙钟做分母。
         overhead = 0.0
-        wall = getattr(self, "_stats_wall", 0.0)
-        if wall > 0:
-            overhead = self._sched_cpu / wall * 100.0
+        if makespan > 0:
+            overhead = self._sched_cpu * 1000.0 / makespan * 100.0
         return {
             "ready_len": len(self._ready),
             "makespan_ms": makespan,

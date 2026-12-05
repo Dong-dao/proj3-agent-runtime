@@ -56,6 +56,7 @@ class FaultDomain:
         self._max_retries = max(0, int(max_retries))
         self._members: set[str] = set()
         self._injected: dict[str, str] = {}      # agent_id -> 注入原因（注入开关）
+        self._inject_tasks: dict[str, set[str]] = {}  # agent_id -> 限定注入的 task_id（可选）
         self._fail_counts: dict[str, int] = {}   # agent_id -> 连续失败次数（熔断判定）
         self._breaker_open: set[str] = set()     # 熔断器打开的 agent 集合
         self._attempts: dict[str, int] = {}      # task_id -> 失败判定次数（重试配额）
@@ -70,8 +71,13 @@ class FaultDomain:
         self._members.add(agent_id)
         log.debug("fault domain %s: registered %s", self.domain_id, agent_id)
 
-    def inject(self, agent_id: str, reason: str = "timeout") -> None:
-        """打开注入开关：该 Agent 的任务按 should_fail 判定失败（可测、决定论）。"""
+    def inject(self, agent_id: str, reason: str = "timeout",
+               task_id: str | None = None) -> None:
+        """打开注入开关：该 Agent 的任务按 should_fail 判定失败（可测、决定论）。
+
+        S3 扩展 task_id：可把注入限定到单个任务（如 S3-01 的 L2「A2 注入
+        1 次超时」只打 S2a）；不传则对该 Agent 全部任务生效（S2 行为不变）。
+        """
         if agent_id not in self._members:
             log.warning(
                 "inject %s 被拒：不在故障域 %s 内（F1 故障不跨执行域）",
@@ -79,7 +85,12 @@ class FaultDomain:
             )
             return
         self._injected[agent_id] = reason
-        log.info("fault domain %s: 注入开关打开 %s (%s)", self.domain_id, agent_id, reason)
+        if task_id is not None:
+            self._inject_tasks.setdefault(agent_id, set()).add(task_id)
+        log.info(
+            "fault domain %s: 注入开关打开 %s (%s, task=%s)",
+            self.domain_id, agent_id, reason, task_id or "全部任务",
+        )
 
     def clear_injection(self, agent_id: str) -> None:
         """关闭注入开关（不影响已打开的熔断器）。"""
@@ -98,6 +109,9 @@ class FaultDomain:
         reason = self._injected.get(task.agent_id)
         if reason is None:
             return False
+        scoped = self._inject_tasks.get(task.agent_id)
+        if scoped and task.task_id not in scoped:
+            return False  # 任务级注入：只打指定任务
         n = self._attempts.get(task.task_id, 0) + 1
         if n > 1 + self._max_retries:
             return False
