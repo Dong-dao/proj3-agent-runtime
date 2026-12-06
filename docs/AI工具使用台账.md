@@ -13,6 +13,8 @@
 | 2026-11-28 | 陈苗苗 | WorkBuddy Agent（Claude） | S2 T2 Runtime 实现（context.py v1/v2 COW、隔离域与裁剪、fault.py 熔断、bus.py 消息总线、observer.py 导出与控制指令、35 例新增单测） | 按 S2-01~S2-05 设计说明冻结的不变量实现：COW 判定点唯一（write() 复制分支 refs>1）、域标签+holders 双重校验、故障域以 Agent 执行域为界、消息总线引用传递不序列化、快照只读+pause/resume/kill 单一入口 | 约 85% | 约 15% | COW 触发条件、双重校验语义、故障域边界等关键抽象由 T1 设计说明给定，本人逐条对照不变量 C1-C5/D1-D4/F1-F5/M1-M5/O1-O5 实现并补齐单测；grant 幂等防护、跨域投递不吞消息等边界行为本人设计。核心 commit：037b1d1/b118e10/90ab45e/35b21c6/7c7d63c |
 | 2026-12-02 | 董博文 | WorkBuddy Agent（Claude） | S3 T1 场景与负载定义、实验设计、契约②口径裁决、AIOS 同类工作对比、G2 补记与 S3 风险清单 | 按既定 4 Agent 场景起草 S3-01（DAG、三组负载参数、变量与仲裁规则）；按契约②写 peak_rss_mb / sched_overhead_pct 新旧口径；按 arXiv:2403.16971 公开摘要整理 S3-02 对比与借鉴边界 | 约 60% | 约 40% | 场景 DAG、负载参数、三基线区分点、口径裁决、对比边界判断由本人给定并逐条校对；结构化起草由工具完成。核心 commit：7d1857c09d357a8bc93895145109f400518308b0 |
 | 2026-12-05 | 陈苗苗 | WorkBuddy Agent（Claude） | S3 T2 三基线接线（bench.py 接真实五机制、naive 独立语义、CLI 契约化、Scheduler 多任务 Agent 扩展、run_all 契约命令链、6 例 S3 专项单测） | 按 S3-01 第 1/2/5 节与契约② 第 2/6.1 节把七项指标接到 Scheduler/ContextStore/FaultDomain/Observer 的真实 stats()；按 §6.1 改调度开销分母；4 Agent 场景同 Agent 多任务并发扩展；写字段映射与 scenario 对接约定 | 约 80% | 约 20% | 三基线语义、七项采集点、口径裁决由 T1 契约给定，本人逐项核对并落到代码；多任务 Agent 的状态机兼容扩展、故障任务级注入、上下文两阶段共享写入由本人设计并补测。核心 commit：4f1150e、852c911 |
+| 2026-12-06 | 董博文 | WorkBuddy Agent（Claude） | S4 COW 路线决议（块 COW 升核心创新、两段式降轻量基线、三方案对照、块粒度敏感性实验、S4–S6 排期与风险） | 按老师 12/06 指导意见起草决议：定义 cow-whole/cow-two-seg/cow-block 三方案与 B1–B5 块级不变量；分清与 serial/naive/runtime 运行时三基线的正交关系；设计 5 档块大小敏感性实验作答辩防守点；写明 G3 不动、s4- 前缀独立归档 | 约 70% | 约 30% | 三方案定位、核心创新归属、块大小权衡与敏感性实验口径、G3 边界由本人给定并逐条校对；结构化起草由工具完成，本人 review 后单独 commit | 
+
 填写规则：
 1. 一行一次使用；同一任务多次调用合并为一行。
 2. 生成比例 + 人工修改比例合计 100%；不写 0%，不夸大。
