@@ -1,0 +1,57 @@
+使用解释器: Python 3.11.6 (/usr/bin/python3.11)
+== [1/6] 建虚拟环境（Python 3.11）==
+== [2/6] 安装锁定依赖（requirements.lock，3.11 兼容版本）==
+WARNING: Retrying (Retry(total=4, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<pip._vendor.urllib3.connection.HTTPSConnection object at 0x7f7c0b01ca10>: Failed to establish a new connection: [Errno -2] Name or service not known')': /simple/colorama/
+
+[notice] A new release of pip is available: 23.3.1 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+== [3/6] 全量单测（79 例 S1/S2 回归 + S3 专项）==
+........................................................................ [ 72%]
+............................                                             [100%]
+100 passed in 15.71s
+== [4/6] 三基线实验（serial,naive,runtime x repeat 3）==
+fail S2a (agent=agent-A2): timeout
+fault agent-A2: timeout (第 1 次)
+fail S2a (agent=agent-A2): timeout
+fault agent-A2: timeout (第 1 次)
+fail S2a (agent=agent-A2): timeout
+fault agent-A2: timeout (第 1 次)
+fail S2a (agent=agent-A2): timeout
+fault agent-A2: timeout (第 1 次)
+fail S2b (agent=agent-A2): timeout
+E_BREAKER 熔断器打开 agent-A2: 连续失败 2 次（阈值 2），后续任务直接失败
+fault agent-A2: timeout (第 2 次)
+fail S2a-sub (agent=agent-A2): breaker open: agent-A2
+fault agent-A2: breaker open: agent-A2 (第 3 次)
+fail S2a (agent=agent-A2): timeout
+fault agent-A2: timeout (第 1 次)
+fail S2b (agent=agent-A2): timeout
+E_BREAKER 熔断器打开 agent-A2: 连续失败 2 次（阈值 2），后续任务直接失败
+fault agent-A2: timeout (第 2 次)
+fail S2a-sub (agent=agent-A2): breaker open: agent-A2
+fault agent-A2: breaker open: agent-A2 (第 3 次)
+fail S2a (agent=agent-A2): timeout
+fault agent-A2: timeout (第 1 次)
+fail S2b (agent=agent-A2): timeout
+E_BREAKER 熔断器打开 agent-A2: 连续失败 2 次（阈值 2），后续任务直接失败
+fault agent-A2: timeout (第 2 次)
+fail S2a-sub (agent=agent-A2): breaker open: agent-A2
+fault agent-A2: breaker open: agent-A2 (第 3 次)
+已保存 27 条记录：results/s3-20261209-001441-3193.json
+    L1_shallow   serial: makespan 各次 = [110.0, 110.0, 110.0] | 相对 serial 加速比 = 1.00x
+    L1_shallow    naive: makespan 各次 = [80.0, 80.0, 80.0] | 相对 serial 加速比 = 1.38x
+    L1_shallow  runtime: makespan 各次 = [80.0, 80.0, 80.0] | 相对 serial 加速比 = 1.38x
+     L2_medium   serial: makespan 各次 = [240.0, 240.0, 240.0] | 相对 serial 加速比 = 1.00x
+     L2_medium    naive: makespan 各次 = [160.0, 160.0, 160.0] | 相对 serial 加速比 = 1.50x
+     L2_medium  runtime: makespan 各次 = [160.0, 160.0, 160.0] | 相对 serial 加速比 = 1.50x
+       L3_deep   serial: makespan 各次 = [520.0, 520.0, 520.0] | 相对 serial 加速比 = 1.00x
+       L3_deep    naive: makespan 各次 = [320.0, 320.0, 320.0] | 相对 serial 加速比 = 1.62x
+       L3_deep  runtime: makespan 各次 = [200.0, 200.0, 200.0] | 相对 serial 加速比 = 2.60x
+== [5/6] JSON 合法性校验（七项字段逐条核对见 results-schema.md）==
+JSON 合法：results/s3-20261209-001441-3193.json
+== [6/6] 三基线绘图（--in/--out，图例 naive (FIFO)）==
+已保存对比图：/home/lynn/g3-repro/figures/s3-20261209-001441-3193-L1_shallow-makespan.png
+已保存对比图：/home/lynn/g3-repro/figures/s3-20261209-001441-3193-L2_medium-makespan.png
+已保存对比图：/home/lynn/g3-repro/figures/s3-20261209-001441-3193-L3_deep-makespan.png
+已保存对比图：/home/lynn/g3-repro/figures/s3-20261209-001441-3193-overview-makespan.png
+一键复现完成：results/s3-20261209-001441-3193.json
