@@ -1,0 +1,1175 @@
+{
+  "meta": {
+    "os": "Linux-6.6.0-145.3.43.174.oe2403sp3.x86_64-x86_64-with-glibc2.38",
+    "kernel": "6.6.0-145.3.43.174.oe2403sp3.x86_64",
+    "python": "3.11.6",
+    "seed": 20261111,
+    "repeat": 3,
+    "data_source": "runtime_v1_v2_real",
+    "load_source": "bench/scenario.py（LOADS/TASKS）",
+    "note": "契约② 七项口径；peak_rss_mb 在 Linux 取 getrusage、Windows 本地调试取 tracemalloc；sched_overhead_pct 分母为 makespan_ms"
+  },
+  "runs": [
+    {
+      "baseline": "serial",
+      "load": "L1_shallow",
+      "repeat": 1,
+      "metrics": {
+        "makespan_ms": 110.0,
+        "copy_count": 0,
+        "copy_bytes": 0,
+        "peak_rss_mb": 23.719,
+        "sched_overhead_pct": 1.352,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "fifo",
+        "workers": 1,
+        "waiting_ms_total": 30.0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 12,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 5,
+        "data_source": "runtime_v1_v2_real",
+        "context_stats": {
+          "copy_count": 0,
+          "copy_bytes": 0,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0
+        },
+        "bus_stats": null,
+        "fault_stats": null,
+        "observer_agents": 4,
+        "observer_graph_nodes": 5,
+        "total_slice_ms": 110.0,
+        "note": ""
+      }
+    },
+    {
+      "baseline": "serial",
+      "load": "L1_shallow",
+      "repeat": 2,
+      "metrics": {
+        "makespan_ms": 110.0,
+        "copy_count": 0,
+        "copy_bytes": 0,
+        "peak_rss_mb": 23.719,
+        "sched_overhead_pct": 0.936,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "fifo",
+        "workers": 1,
+        "waiting_ms_total": 30.0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 12,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 5,
+        "data_source": "runtime_v1_v2_real",
+        "context_stats": {
+          "copy_count": 0,
+          "copy_bytes": 0,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0
+        },
+        "bus_stats": null,
+        "fault_stats": null,
+        "observer_agents": 4,
+        "observer_graph_nodes": 5,
+        "total_slice_ms": 110.0,
+        "note": ""
+      }
+    },
+    {
+      "baseline": "serial",
+      "load": "L1_shallow",
+      "repeat": 3,
+      "metrics": {
+        "makespan_ms": 110.0,
+        "copy_count": 0,
+        "copy_bytes": 0,
+        "peak_rss_mb": 23.719,
+        "sched_overhead_pct": 0.976,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "fifo",
+        "workers": 1,
+        "waiting_ms_total": 30.0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 12,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 5,
+        "data_source": "runtime_v1_v2_real",
+        "context_stats": {
+          "copy_count": 0,
+          "copy_bytes": 0,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0
+        },
+        "bus_stats": null,
+        "fault_stats": null,
+        "observer_agents": 4,
+        "observer_graph_nodes": 5,
+        "total_slice_ms": 110.0,
+        "note": ""
+      }
+    },
+    {
+      "baseline": "naive",
+      "load": "L1_shallow",
+      "repeat": 1,
+      "metrics": {
+        "makespan_ms": 80.0,
+        "copy_count": 0,
+        "copy_bytes": 0,
+        "peak_rss_mb": 23.719,
+        "sched_overhead_pct": 1.557,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "fifo",
+        "workers": 3,
+        "waiting_ms_total": 0.0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 12,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 5,
+        "data_source": "runtime_v1_v2_real",
+        "context_stats": {
+          "copy_count": 0,
+          "copy_bytes": 0,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0
+        },
+        "bus_stats": null,
+        "fault_stats": null,
+        "observer_agents": 4,
+        "observer_graph_nodes": 5,
+        "total_slice_ms": 110.0,
+        "note": "每 Agent 一份完整上下文、无 COW/故障域；整份分配不计入 COW copy_count"
+      }
+    },
+    {
+      "baseline": "naive",
+      "load": "L1_shallow",
+      "repeat": 2,
+      "metrics": {
+        "makespan_ms": 80.0,
+        "copy_count": 0,
+        "copy_bytes": 0,
+        "peak_rss_mb": 23.719,
+        "sched_overhead_pct": 1.008,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "fifo",
+        "workers": 3,
+        "waiting_ms_total": 0.0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 12,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 5,
+        "data_source": "runtime_v1_v2_real",
+        "context_stats": {
+          "copy_count": 0,
+          "copy_bytes": 0,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0
+        },
+        "bus_stats": null,
+        "fault_stats": null,
+        "observer_agents": 4,
+        "observer_graph_nodes": 5,
+        "total_slice_ms": 110.0,
+        "note": "每 Agent 一份完整上下文、无 COW/故障域；整份分配不计入 COW copy_count"
+      }
+    },
+    {
+      "baseline": "naive",
+      "load": "L1_shallow",
+      "repeat": 3,
+      "metrics": {
+        "makespan_ms": 80.0,
+        "copy_count": 0,
+        "copy_bytes": 0,
+        "peak_rss_mb": 23.719,
+        "sched_overhead_pct": 1.16,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "fifo",
+        "workers": 3,
+        "waiting_ms_total": 0.0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 12,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 5,
+        "data_source": "runtime_v1_v2_real",
+        "context_stats": {
+          "copy_count": 0,
+          "copy_bytes": 0,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0
+        },
+        "bus_stats": null,
+        "fault_stats": null,
+        "observer_agents": 4,
+        "observer_graph_nodes": 5,
+        "total_slice_ms": 110.0,
+        "note": "每 Agent 一份完整上下文、无 COW/故障域；整份分配不计入 COW copy_count"
+      }
+    },
+    {
+      "baseline": "runtime",
+      "load": "L1_shallow",
+      "repeat": 1,
+      "metrics": {
+        "makespan_ms": 80.0,
+        "copy_count": 3,
+        "copy_bytes": 1536,
+        "peak_rss_mb": 23.719,
+        "sched_overhead_pct": 1.299,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "vd",
+        "workers": 3,
+        "waiting_ms_total": 0.0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 12,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 5,
+        "data_source": "runtime_v1_v2_real",
+        "context_stats": {
+          "copy_count": 3,
+          "copy_bytes": 1536,
+          "share_hit_rate": 0.75,
+          "perm_denied": 0,
+          "trim_count": 0
+        },
+        "bus_stats": {
+          "message_count": 4,
+          "comm_bytes": 160,
+          "recv_count": 4,
+          "dup_rejected": 0,
+          "queued": 0
+        },
+        "fault_stats": {
+          "recovery_ms": null,
+          "affected_tasks": 0,
+          "members": 4,
+          "failure_count": 0,
+          "breaker_open": [],
+          "injected": []
+        },
+        "observer_agents": 4,
+        "observer_graph_nodes": 5,
+        "total_slice_ms": 110.0,
+        "note": ""
+      }
+    },
+    {
+      "baseline": "runtime",
+      "load": "L1_shallow",
+      "repeat": 2,
+      "metrics": {
+        "makespan_ms": 80.0,
+        "copy_count": 3,
+        "copy_bytes": 1536,
+        "peak_rss_mb": 23.719,
+        "sched_overhead_pct": 1.028,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "vd",
+        "workers": 3,
+        "waiting_ms_total": 0.0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 12,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 5,
+        "data_source": "runtime_v1_v2_real",
+        "context_stats": {
+          "copy_count": 3,
+          "copy_bytes": 1536,
+          "share_hit_rate": 0.75,
+          "perm_denied": 0,
+          "trim_count": 0
+        },
+        "bus_stats": {
+          "message_count": 4,
+          "comm_bytes": 160,
+          "recv_count": 4,
+          "dup_rejected": 0,
+          "queued": 0
+        },
+        "fault_stats": {
+          "recovery_ms": null,
+          "affected_tasks": 0,
+          "members": 4,
+          "failure_count": 0,
+          "breaker_open": [],
+          "injected": []
+        },
+        "observer_agents": 4,
+        "observer_graph_nodes": 5,
+        "total_slice_ms": 110.0,
+        "note": ""
+      }
+    },
+    {
+      "baseline": "runtime",
+      "load": "L1_shallow",
+      "repeat": 3,
+      "metrics": {
+        "makespan_ms": 80.0,
+        "copy_count": 3,
+        "copy_bytes": 1536,
+        "peak_rss_mb": 23.719,
+        "sched_overhead_pct": 1.367,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "vd",
+        "workers": 3,
+        "waiting_ms_total": 0.0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 12,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 5,
+        "data_source": "runtime_v1_v2_real",
+        "context_stats": {
+          "copy_count": 3,
+          "copy_bytes": 1536,
+          "share_hit_rate": 0.75,
+          "perm_denied": 0,
+          "trim_count": 0
+        },
+        "bus_stats": {
+          "message_count": 4,
+          "comm_bytes": 160,
+          "recv_count": 4,
+          "dup_rejected": 0,
+          "queued": 0
+        },
+        "fault_stats": {
+          "recovery_ms": null,
+          "affected_tasks": 0,
+          "members": 4,
+          "failure_count": 0,
+          "breaker_open": [],
+          "injected": []
+        },
+        "observer_agents": 4,
+        "observer_graph_nodes": 5,
+        "total_slice_ms": 110.0,
+        "note": ""
+      }
+    },
+    {
+      "baseline": "serial",
+      "load": "L2_medium",
+      "repeat": 1,
+      "metrics": {
+        "makespan_ms": 240.0,
+        "copy_count": 0,
+        "copy_bytes": 0,
+        "peak_rss_mb": 23.719,
+        "sched_overhead_pct": 0.386,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "fifo",
+        "workers": 1,
+        "waiting_ms_total": 140.0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 12,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 6,
+        "data_source": "runtime_v1_v2_real",
+        "context_stats": {
+          "copy_count": 0,
+          "copy_bytes": 0,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0
+        },
+        "bus_stats": null,
+        "fault_stats": null,
+        "observer_agents": 4,
+        "observer_graph_nodes": 6,
+        "total_slice_ms": 240.0,
+        "note": ""
+      }
+    },
+    {
+      "baseline": "serial",
+      "load": "L2_medium",
+      "repeat": 2,
+      "metrics": {
+        "makespan_ms": 240.0,
+        "copy_count": 0,
+        "copy_bytes": 0,
+        "peak_rss_mb": 23.719,
+        "sched_overhead_pct": 0.453,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "fifo",
+        "workers": 1,
+        "waiting_ms_total": 140.0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 12,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 6,
+        "data_source": "runtime_v1_v2_real",
+        "context_stats": {
+          "copy_count": 0,
+          "copy_bytes": 0,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0
+        },
+        "bus_stats": null,
+        "fault_stats": null,
+        "observer_agents": 4,
+        "observer_graph_nodes": 6,
+        "total_slice_ms": 240.0,
+        "note": ""
+      }
+    },
+    {
+      "baseline": "serial",
+      "load": "L2_medium",
+      "repeat": 3,
+      "metrics": {
+        "makespan_ms": 240.0,
+        "copy_count": 0,
+        "copy_bytes": 0,
+        "peak_rss_mb": 23.719,
+        "sched_overhead_pct": 0.364,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "fifo",
+        "workers": 1,
+        "waiting_ms_total": 140.0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 12,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 6,
+        "data_source": "runtime_v1_v2_real",
+        "context_stats": {
+          "copy_count": 0,
+          "copy_bytes": 0,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0
+        },
+        "bus_stats": null,
+        "fault_stats": null,
+        "observer_agents": 4,
+        "observer_graph_nodes": 6,
+        "total_slice_ms": 240.0,
+        "note": ""
+      }
+    },
+    {
+      "baseline": "naive",
+      "load": "L2_medium",
+      "repeat": 1,
+      "metrics": {
+        "makespan_ms": 160.0,
+        "copy_count": 0,
+        "copy_bytes": 0,
+        "peak_rss_mb": 23.719,
+        "sched_overhead_pct": 0.571,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "fifo",
+        "workers": 3,
+        "waiting_ms_total": 0.0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 12,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 6,
+        "data_source": "runtime_v1_v2_real",
+        "context_stats": {
+          "copy_count": 0,
+          "copy_bytes": 0,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0
+        },
+        "bus_stats": null,
+        "fault_stats": null,
+        "observer_agents": 4,
+        "observer_graph_nodes": 6,
+        "total_slice_ms": 240.0,
+        "note": "每 Agent 一份完整上下文、无 COW/故障域；整份分配不计入 COW copy_count"
+      }
+    },
+    {
+      "baseline": "naive",
+      "load": "L2_medium",
+      "repeat": 2,
+      "metrics": {
+        "makespan_ms": 160.0,
+        "copy_count": 0,
+        "copy_bytes": 0,
+        "peak_rss_mb": 23.844,
+        "sched_overhead_pct": 0.66,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "fifo",
+        "workers": 3,
+        "waiting_ms_total": 0.0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 12,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 6,
+        "data_source": "runtime_v1_v2_real",
+        "context_stats": {
+          "copy_count": 0,
+          "copy_bytes": 0,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0
+        },
+        "bus_stats": null,
+        "fault_stats": null,
+        "observer_agents": 4,
+        "observer_graph_nodes": 6,
+        "total_slice_ms": 240.0,
+        "note": "每 Agent 一份完整上下文、无 COW/故障域；整份分配不计入 COW copy_count"
+      }
+    },
+    {
+      "baseline": "naive",
+      "load": "L2_medium",
+      "repeat": 3,
+      "metrics": {
+        "makespan_ms": 160.0,
+        "copy_count": 0,
+        "copy_bytes": 0,
+        "peak_rss_mb": 23.844,
+        "sched_overhead_pct": 0.645,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "fifo",
+        "workers": 3,
+        "waiting_ms_total": 0.0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 12,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 6,
+        "data_source": "runtime_v1_v2_real",
+        "context_stats": {
+          "copy_count": 0,
+          "copy_bytes": 0,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0
+        },
+        "bus_stats": null,
+        "fault_stats": null,
+        "observer_agents": 4,
+        "observer_graph_nodes": 6,
+        "total_slice_ms": 240.0,
+        "note": "每 Agent 一份完整上下文、无 COW/故障域；整份分配不计入 COW copy_count"
+      }
+    },
+    {
+      "baseline": "runtime",
+      "load": "L2_medium",
+      "repeat": 1,
+      "metrics": {
+        "makespan_ms": 160.0,
+        "copy_count": 3,
+        "copy_bytes": 6144,
+        "peak_rss_mb": 23.844,
+        "sched_overhead_pct": 1.26,
+        "recovery_ms": 0.0,
+        "affected_tasks": 3
+      },
+      "detail": {
+        "policy": "vd",
+        "workers": 3,
+        "waiting_ms_total": 0.0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 12,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 6,
+        "data_source": "runtime_v1_v2_real",
+        "context_stats": {
+          "copy_count": 3,
+          "copy_bytes": 6144,
+          "share_hit_rate": 0.75,
+          "perm_denied": 0,
+          "trim_count": 0
+        },
+        "bus_stats": {
+          "message_count": 4,
+          "comm_bytes": 160,
+          "recv_count": 4,
+          "dup_rejected": 0,
+          "queued": 0
+        },
+        "fault_stats": {
+          "recovery_ms": 0.0,
+          "affected_tasks": 3,
+          "members": 4,
+          "failure_count": 1,
+          "breaker_open": [],
+          "injected": [
+            "agent-A2"
+          ]
+        },
+        "observer_agents": 4,
+        "observer_graph_nodes": 6,
+        "total_slice_ms": 240.0,
+        "note": ""
+      }
+    },
+    {
+      "baseline": "runtime",
+      "load": "L2_medium",
+      "repeat": 2,
+      "metrics": {
+        "makespan_ms": 160.0,
+        "copy_count": 3,
+        "copy_bytes": 6144,
+        "peak_rss_mb": 23.844,
+        "sched_overhead_pct": 1.515,
+        "recovery_ms": 0.0,
+        "affected_tasks": 3
+      },
+      "detail": {
+        "policy": "vd",
+        "workers": 3,
+        "waiting_ms_total": 0.0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 12,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 6,
+        "data_source": "runtime_v1_v2_real",
+        "context_stats": {
+          "copy_count": 3,
+          "copy_bytes": 6144,
+          "share_hit_rate": 0.75,
+          "perm_denied": 0,
+          "trim_count": 0
+        },
+        "bus_stats": {
+          "message_count": 4,
+          "comm_bytes": 160,
+          "recv_count": 4,
+          "dup_rejected": 0,
+          "queued": 0
+        },
+        "fault_stats": {
+          "recovery_ms": 0.0,
+          "affected_tasks": 3,
+          "members": 4,
+          "failure_count": 1,
+          "breaker_open": [],
+          "injected": [
+            "agent-A2"
+          ]
+        },
+        "observer_agents": 4,
+        "observer_graph_nodes": 6,
+        "total_slice_ms": 240.0,
+        "note": ""
+      }
+    },
+    {
+      "baseline": "runtime",
+      "load": "L2_medium",
+      "repeat": 3,
+      "metrics": {
+        "makespan_ms": 160.0,
+        "copy_count": 3,
+        "copy_bytes": 6144,
+        "peak_rss_mb": 23.844,
+        "sched_overhead_pct": 1.108,
+        "recovery_ms": 0.0,
+        "affected_tasks": 3
+      },
+      "detail": {
+        "policy": "vd",
+        "workers": 3,
+        "waiting_ms_total": 0.0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 12,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 6,
+        "data_source": "runtime_v1_v2_real",
+        "context_stats": {
+          "copy_count": 3,
+          "copy_bytes": 6144,
+          "share_hit_rate": 0.75,
+          "perm_denied": 0,
+          "trim_count": 0
+        },
+        "bus_stats": {
+          "message_count": 4,
+          "comm_bytes": 160,
+          "recv_count": 4,
+          "dup_rejected": 0,
+          "queued": 0
+        },
+        "fault_stats": {
+          "recovery_ms": 0.0,
+          "affected_tasks": 3,
+          "members": 4,
+          "failure_count": 1,
+          "breaker_open": [],
+          "injected": [
+            "agent-A2"
+          ]
+        },
+        "observer_agents": 4,
+        "observer_graph_nodes": 6,
+        "total_slice_ms": 240.0,
+        "note": ""
+      }
+    },
+    {
+      "baseline": "serial",
+      "load": "L3_deep",
+      "repeat": 1,
+      "metrics": {
+        "makespan_ms": 520.0,
+        "copy_count": 0,
+        "copy_bytes": 0,
+        "peak_rss_mb": 23.844,
+        "sched_overhead_pct": 0.265,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "fifo",
+        "workers": 1,
+        "waiting_ms_total": 400.0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 12,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 7,
+        "data_source": "runtime_v1_v2_real",
+        "context_stats": {
+          "copy_count": 0,
+          "copy_bytes": 0,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 16
+        },
+        "bus_stats": null,
+        "fault_stats": null,
+        "observer_agents": 4,
+        "observer_graph_nodes": 7,
+        "total_slice_ms": 520.0,
+        "note": ""
+      }
+    },
+    {
+      "baseline": "serial",
+      "load": "L3_deep",
+      "repeat": 2,
+      "metrics": {
+        "makespan_ms": 520.0,
+        "copy_count": 0,
+        "copy_bytes": 0,
+        "peak_rss_mb": 23.844,
+        "sched_overhead_pct": 0.24,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "fifo",
+        "workers": 1,
+        "waiting_ms_total": 400.0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 12,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 7,
+        "data_source": "runtime_v1_v2_real",
+        "context_stats": {
+          "copy_count": 0,
+          "copy_bytes": 0,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 16
+        },
+        "bus_stats": null,
+        "fault_stats": null,
+        "observer_agents": 4,
+        "observer_graph_nodes": 7,
+        "total_slice_ms": 520.0,
+        "note": ""
+      }
+    },
+    {
+      "baseline": "serial",
+      "load": "L3_deep",
+      "repeat": 3,
+      "metrics": {
+        "makespan_ms": 520.0,
+        "copy_count": 0,
+        "copy_bytes": 0,
+        "peak_rss_mb": 23.844,
+        "sched_overhead_pct": 0.218,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "fifo",
+        "workers": 1,
+        "waiting_ms_total": 400.0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 12,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 7,
+        "data_source": "runtime_v1_v2_real",
+        "context_stats": {
+          "copy_count": 0,
+          "copy_bytes": 0,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 16
+        },
+        "bus_stats": null,
+        "fault_stats": null,
+        "observer_agents": 4,
+        "observer_graph_nodes": 7,
+        "total_slice_ms": 520.0,
+        "note": ""
+      }
+    },
+    {
+      "baseline": "naive",
+      "load": "L3_deep",
+      "repeat": 1,
+      "metrics": {
+        "makespan_ms": 320.0,
+        "copy_count": 0,
+        "copy_bytes": 0,
+        "peak_rss_mb": 23.844,
+        "sched_overhead_pct": 0.29,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "fifo",
+        "workers": 3,
+        "waiting_ms_total": 0.0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 12,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 7,
+        "data_source": "runtime_v1_v2_real",
+        "context_stats": {
+          "copy_count": 0,
+          "copy_bytes": 0,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 16
+        },
+        "bus_stats": null,
+        "fault_stats": null,
+        "observer_agents": 4,
+        "observer_graph_nodes": 7,
+        "total_slice_ms": 520.0,
+        "note": "每 Agent 一份完整上下文、无 COW/故障域；整份分配不计入 COW copy_count"
+      }
+    },
+    {
+      "baseline": "naive",
+      "load": "L3_deep",
+      "repeat": 2,
+      "metrics": {
+        "makespan_ms": 320.0,
+        "copy_count": 0,
+        "copy_bytes": 0,
+        "peak_rss_mb": 23.844,
+        "sched_overhead_pct": 0.418,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "fifo",
+        "workers": 3,
+        "waiting_ms_total": 0.0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 12,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 7,
+        "data_source": "runtime_v1_v2_real",
+        "context_stats": {
+          "copy_count": 0,
+          "copy_bytes": 0,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 16
+        },
+        "bus_stats": null,
+        "fault_stats": null,
+        "observer_agents": 4,
+        "observer_graph_nodes": 7,
+        "total_slice_ms": 520.0,
+        "note": "每 Agent 一份完整上下文、无 COW/故障域；整份分配不计入 COW copy_count"
+      }
+    },
+    {
+      "baseline": "naive",
+      "load": "L3_deep",
+      "repeat": 3,
+      "metrics": {
+        "makespan_ms": 320.0,
+        "copy_count": 0,
+        "copy_bytes": 0,
+        "peak_rss_mb": 23.844,
+        "sched_overhead_pct": 0.269,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "fifo",
+        "workers": 3,
+        "waiting_ms_total": 0.0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 12,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 7,
+        "data_source": "runtime_v1_v2_real",
+        "context_stats": {
+          "copy_count": 0,
+          "copy_bytes": 0,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 16
+        },
+        "bus_stats": null,
+        "fault_stats": null,
+        "observer_agents": 4,
+        "observer_graph_nodes": 7,
+        "total_slice_ms": 520.0,
+        "note": "每 Agent 一份完整上下文、无 COW/故障域；整份分配不计入 COW copy_count"
+      }
+    },
+    {
+      "baseline": "runtime",
+      "load": "L3_deep",
+      "repeat": 1,
+      "metrics": {
+        "makespan_ms": 200.0,
+        "copy_count": 3,
+        "copy_bytes": 12288,
+        "peak_rss_mb": 23.844,
+        "sched_overhead_pct": 1.947,
+        "recovery_ms": 0.0,
+        "affected_tasks": 4
+      },
+      "detail": {
+        "policy": "vd",
+        "workers": 3,
+        "waiting_ms_total": 0.0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 12,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 7,
+        "data_source": "runtime_v1_v2_real",
+        "context_stats": {
+          "copy_count": 3,
+          "copy_bytes": 12288,
+          "share_hit_rate": 0.75,
+          "perm_denied": 0,
+          "trim_count": 16
+        },
+        "bus_stats": {
+          "message_count": 4,
+          "comm_bytes": 160,
+          "recv_count": 4,
+          "dup_rejected": 0,
+          "queued": 0
+        },
+        "fault_stats": {
+          "recovery_ms": 0.0,
+          "affected_tasks": 4,
+          "members": 4,
+          "failure_count": 3,
+          "breaker_open": [
+            "agent-A2"
+          ],
+          "injected": [
+            "agent-A2"
+          ]
+        },
+        "observer_agents": 4,
+        "observer_graph_nodes": 7,
+        "total_slice_ms": 520.0,
+        "note": ""
+      }
+    },
+    {
+      "baseline": "runtime",
+      "load": "L3_deep",
+      "repeat": 2,
+      "metrics": {
+        "makespan_ms": 200.0,
+        "copy_count": 3,
+        "copy_bytes": 12288,
+        "peak_rss_mb": 23.969,
+        "sched_overhead_pct": 2.326,
+        "recovery_ms": 0.0,
+        "affected_tasks": 4
+      },
+      "detail": {
+        "policy": "vd",
+        "workers": 3,
+        "waiting_ms_total": 0.0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 12,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 7,
+        "data_source": "runtime_v1_v2_real",
+        "context_stats": {
+          "copy_count": 3,
+          "copy_bytes": 12288,
+          "share_hit_rate": 0.75,
+          "perm_denied": 0,
+          "trim_count": 16
+        },
+        "bus_stats": {
+          "message_count": 4,
+          "comm_bytes": 160,
+          "recv_count": 4,
+          "dup_rejected": 0,
+          "queued": 0
+        },
+        "fault_stats": {
+          "recovery_ms": 0.0,
+          "affected_tasks": 4,
+          "members": 4,
+          "failure_count": 3,
+          "breaker_open": [
+            "agent-A2"
+          ],
+          "injected": [
+            "agent-A2"
+          ]
+        },
+        "observer_agents": 4,
+        "observer_graph_nodes": 7,
+        "total_slice_ms": 520.0,
+        "note": ""
+      }
+    },
+    {
+      "baseline": "runtime",
+      "load": "L3_deep",
+      "repeat": 3,
+      "metrics": {
+        "makespan_ms": 200.0,
+        "copy_count": 3,
+        "copy_bytes": 12288,
+        "peak_rss_mb": 23.969,
+        "sched_overhead_pct": 1.448,
+        "recovery_ms": 0.0,
+        "affected_tasks": 4
+      },
+      "detail": {
+        "policy": "vd",
+        "workers": 3,
+        "waiting_ms_total": 0.0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 12,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 7,
+        "data_source": "runtime_v1_v2_real",
+        "context_stats": {
+          "copy_count": 3,
+          "copy_bytes": 12288,
+          "share_hit_rate": 0.75,
+          "perm_denied": 0,
+          "trim_count": 16
+        },
+        "bus_stats": {
+          "message_count": 4,
+          "comm_bytes": 160,
+          "recv_count": 4,
+          "dup_rejected": 0,
+          "queued": 0
+        },
+        "fault_stats": {
+          "recovery_ms": 0.0,
+          "affected_tasks": 4,
+          "members": 4,
+          "failure_count": 3,
+          "breaker_open": [
+            "agent-A2"
+          ],
+          "injected": [
+            "agent-A2"
+          ]
+        },
+        "observer_agents": 4,
+        "observer_graph_nodes": 7,
+        "total_slice_ms": 520.0,
+        "note": ""
+      }
+    }
+  ]
+}
