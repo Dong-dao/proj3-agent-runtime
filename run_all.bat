@@ -1,13 +1,33 @@
 @echo off
-rem 一键复现脚本（Windows，T2 陈苗苗）—— S3 契约② 命令链，对应 run_all.sh
+rem 一键复现脚本（Windows，T2 陈苗苗）—— 契约② 命令链，Python 3.11 专用，对应 run_all.sh
+rem 用法：直接运行；若 3.11 不在 PATH，先设置 PY311=C:\path\to\python3.11.exe
 cd /d %~dp0
 
-echo == [1/6] 建虚拟环境 ==
-python -m venv .venv
+rem --- 锁定 Python 3.11：优先 PY311 环境变量，其次 py -3.11，最后 python（须为 3.11.x）---
+set "PY=%PY311%"
+if not defined PY (
+  py -3.11 -c "import sys;sys.exit(0)" >nul 2>&1 && set "PY=py -3.11"
+)
+if not defined PY set "PY=python"
+%PY% -c "import sys;print('使用解释器:',sys.version)"
+%PY% -c "import sys;sys.exit(0 if sys.version_info[:2]==(3,11) else 1)"
+if errorlevel 1 (
+  echo 错误：本脚本要求 Python 3.11.x（技术栈锁定）。请安装 3.11 或设置 PY311 指向 3.11 解释器。
+  exit /b 1
+)
+
+echo == [1/6] 建虚拟环境（Python 3.11）==
+if exist .venv\Scripts\python.exe (
+  .venv\Scripts\python.exe -c "import sys;sys.exit(0 if sys.version_info[:2]==(3,11) else 1)" >nul 2>&1
+  if errorlevel 1 rmdir /s /q .venv
+)
+%PY% -m venv .venv
+if errorlevel 1 exit /b 1
 call .venv\Scripts\activate.bat
 
-echo == [2/6] 安装锁定依赖（requirements.lock）==
-pip install -q -r requirements.lock
+echo == [2/6] 安装锁定依赖（requirements.lock，3.11 兼容版本）==
+python -m pip install -q -r requirements.lock
+if errorlevel 1 exit /b 1
 
 echo == [3/6] 全量单测（79 例 S1/S2 回归 + S3 专项）==
 python -m pytest -q tests/

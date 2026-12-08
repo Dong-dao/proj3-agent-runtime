@@ -1,18 +1,43 @@
 #!/usr/bin/env bash
-# 一键复现脚本（T2 陈苗苗）—— S3 契约② 命令链
-# 用法：bash run_all.sh   （openEuler / Linux 与 Windows Git Bash 均可）
-# 步骤：建 venv -> 装锁依赖 -> 全量单测 -> 三基线实验(serial,naive,runtime)
+# 一键复现脚本（T2 陈苗苗）—— 契约② 命令链，Python 3.11 专用
+# 用法：bash run_all.sh   （openEuler / Linux；Windows Git Bash 需设 PY311 环境变量）
+# 步骤：建 3.11 venv -> 装锁依赖 -> 全量单测 -> 三基线实验(serial,naive,runtime)
 #       -> json.tool 校验 -> plot.py 绘图（--in/--out）
 # 原始 JSON 只追加不覆盖：每次运行单独生成时间戳文件。
 set -e
 cd "$(dirname "$0")"
 
-echo "== [1/6] 建虚拟环境 =="
-python -m venv .venv
+# --- 锁定 Python 3.11：优先 PY311 环境变量，其次 python3.11，最后 python3（须为 3.11.x）---
+PY="${PY311:-}"
+if [ -z "$PY" ]; then
+  if command -v python3.11 >/dev/null 2>&1; then PY=python3.11
+  elif command -v python3 >/dev/null 2>&1; then PY=python3
+  else PY=python
+  fi
+fi
+echo "使用解释器: $($PY --version 2>&1) ($PY)"
+if ! "$PY" -c 'import sys; sys.exit(0 if sys.version_info[:2] == (3, 11) else 1)'; then
+  echo "错误：本脚本要求 Python 3.11.x（技术栈锁定）。请安装 3.11 或设置 PY311 指向 3.11 解释器。" >&2
+  exit 1
+fi
+
+echo "== [1/6] 建虚拟环境（Python 3.11）=="
+# 已有 .venv 若不是 3.11，先移除再重建（venv 复用不会自动切换解释器）
+VPY=""
+if [ -x .venv/bin/python ]; then VPY=.venv/bin/python
+elif [ -f .venv/Scripts/python.exe ]; then VPY=.venv/Scripts/python.exe
+fi
+if [ -n "$VPY" ]; then
+  if ! "$VPY" -c 'import sys; sys.exit(0 if sys.version_info[:2] == (3, 11) else 1)' 2>/dev/null; then
+    echo "检测到 .venv 不是 Python 3.11，重建中..."
+    rm -rf .venv
+  fi
+fi
+"$PY" -m venv .venv
 if [ -f .venv/bin/activate ]; then source .venv/bin/activate; else source .venv/Scripts/activate; fi
 
-echo "== [2/6] 安装锁定依赖（requirements.lock）=="
-pip install -q -r requirements.lock
+echo "== [2/6] 安装锁定依赖（requirements.lock，3.11 兼容版本）=="
+python -m pip install -q -r requirements.lock
 
 echo "== [3/6] 全量单测（79 例 S1/S2 回归 + S3 专项）=="
 python -m pytest -q tests/
