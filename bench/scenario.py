@@ -7,9 +7,9 @@ bench.py 读取 LOADS；每个 load_id 下是一个 load spec：
 
 旧接口 TASKS 保留，仅供 S1 回归自测（bench.py 回退为 s1_abc_stub），不进 G3 数据。
 
-注：S3-01 第 2 节把 L3 任务数写为 8，但第 1.1 节 DAG 与第 2 节逐项时长只列出
-7 个任务（S1/S2a/S2b/S2a-sub/S3/S3b/S4）。本文件按显式 DAG 枚举 7 个，
-不自行编造第 8 个任务；该差异需 T1 确认后再改。
+注：S3-01 v1.1（2026-12-07 T1 勘误）已把 L3 任务数字段从 8 修正为 7，
+与第 1.1 节 DAG 及本文件逐项时长一致。本文件按显式 DAG 枚举 7 个
+（S1/S2a/S2b/S2a-sub/S3/S3b/S4），不编造第 8 个任务。
 """
 
 from __future__ import annotations

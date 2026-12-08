@@ -12,8 +12,15 @@ from pathlib import Path
 
 import pytest
 
+# 无头环境（openEuler / CI / 无 Tcl-Tk 的精简 Python）必须用 Agg，
+# 否则 import matplotlib.pyplot 会选 Tk 后端并抛 TclError。
+import matplotlib
+matplotlib.use("Agg")
+
 ROOT = Path(__file__).resolve().parent.parent
-PY = "D:/Anaconda/python.exe"
+# 用当前解释器，不写死个人机器路径（原硬编码 D:/Anaconda/python.exe 在
+# openEuler / 其他成员机器 / CI 上不存在，导致子进程 FileNotFoundError）。
+PY = sys.executable
 PLOT = ROOT / "bench" / "plot.py"
 sys.path.insert(0, str(ROOT / "bench"))
 import plot  # noqa: E402
