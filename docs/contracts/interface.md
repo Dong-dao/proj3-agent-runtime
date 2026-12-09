@@ -145,6 +145,16 @@ class ContextStore:
 
 **不变量**：`refs` 恒等于持有者数量；只有写入且 `refs > 1` 才发生真实复制；归零才释放；跨隔离域读取被拒绝。
 
+**S4 扩展提示（v2 变更，详见第 7 节）**：为支持块粒度 COW，`write()` 新增**可选**参数 `offset`：
+
+```python
+def write(self, agent_id: str, ctx_id: str, data: bytes, offset: int | None = None) -> str: ...
+```
+
+- `offset is None`（旧调用、S1–S3 全部既有调用）：语义与冻结签名**完全一致**——整份替换、`refs > 1` 才复制、计数口径不变，S3 的 27 条数据与全部既有单测不受影响。
+- `offset` 为整数（S4 新调用）：表示 `data` 写入对象的字节偏移，供块 COW 计算命中块区间；具体语义、块表结构与计数口径以 `docs/design/S4-01-块COW机制规格.md` 为准。
+- 这是**加参数而非改语义**：不传 `offset` 的调用行为逐字不变，符合本契约「字段可加、语义不可改」原则。三方案（`cow-whole`/`cow-two-seg`/`cow-block`）对同一测试负载输入完全相同，只换策略。
+
 ---
 
 ## 5. 调度器事件循环接口
@@ -183,7 +193,10 @@ def transition(agent_id: str, to: AgentState) -> None: ...
 | 版本 | 日期 | 变更内容 | 影响模块 | 提出人 | 记录人 |
 | --- | --- | --- | --- | --- | --- |
 | v1 | 2026-11-17 | 首次冻结，五组接口全部定稿 | agent / graph / scheduler / handle / context | 董博文 | 董博文 |
+| v2 | 2026-12-09 | `ContextStore.write()` 新增可选参数 `offset: int \| None = None`。不传时（`offset is None`）行为与 v1 逐字一致：整份替换、`refs>1` 才复制、计数口径不变；传整数时表示写入字节偏移，供块 COW 定位命中块区间。**加参数而非改语义**，符合「字段可加、语义不可改」。 | context（主）；bench / 三方案策略（调用侧）。agent / graph / scheduler / handle / resource 不受影响 | 董博文 | 董博文 |
 
 > 后续每次变更在本表追加一行，写明影响哪几个模块；语义变更一律不接受，只能新增字段或新增方法。
+>
+> **v2 兼容性与可比性说明**：既有 100 例单测与 S3 的 27 条 `s3-` JSON 均走 `offset=None` 路径，行为与 v1 完全相同，无需重跑回归即可证明无倒灌；S4 三方案对照（决议 `S4-COW路线决议-块粒度主线.md`）只用新增的 `offset` 路径，数据以 `s4-` 前缀独立归档，与 `s3-` 分图展示、不混算。块表结构、两类负载序列与 `copy_count` 口径详见 `docs/design/S4-01-块COW机制规格.md`。
 
 依据：《proj3 本周规划｜S1 11月17-23》第二节、《2026OS区域赛proj3学习路线图》6.1 节、《2026 OS 区域赛 proj3 设计理念、技术路线与技术栈》第六章。契约①冻结后字段可加不可改语义。

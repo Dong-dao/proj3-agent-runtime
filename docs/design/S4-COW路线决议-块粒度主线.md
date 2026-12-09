@@ -44,7 +44,7 @@
   - B2：写入只增目标块的副本，未触及块的 `refs` 不变。
   - B3：块表（offset→block 映射）对所有 holders 一致，不得出现同 offset 指向不同块而 refs 未分裂的情况。
   - B4：块大小冻结后全程固定，同一 run 内不得变长。
-  - B5：`copy_bytes` 按实际复制的块字节计，不按对象长度计；逻辑写入事件数单独记 `logical_write_count`。
+  - B5：`copy_bytes` 按实际复制的块字节计，不按对象长度计；逻辑写入事件数沿用七项指标 `copy_count`（语义与 S3 可比，不另建同义字段）。诊断量命名消歧见 `S4-01-块COW机制规格.md` §4（2026-12-09 T1 裁决）。
 
 ### 2.2 接口约定（守契约①，不破坏冻结签名）
 
@@ -101,7 +101,7 @@ metadata(B)   ≈ N × 每块元数据 = 上下文长度/B × 常数  → 随 B 
 | 目的 | 证明块大小存在权衡，核心方案不是「调参调出来的单一甜点」 |
 | 固定 | 负载（选定 L2 中负载）、种子 20261111、stub 延迟、workers 配置、写入序列（固定随机修改位置） |
 | 自变量 | 块大小 B ∈ {256 B, 512 B, 1 KiB, 2 KiB, 4 KiB} |
-| 因变量 | `copy_bytes`、`copy_count`、`peak_rss_mb`、诊断量 `block_count` / `metadata_bytes` |
+| 因变量 | `copy_bytes`、`copy_count`、`peak_rss_mb`、诊断量 `block_copy_count` / `metadata_bytes` |
 | 重复 | 每档 3 次，报相对波动，异常值保留并解释 |
 | 产出 | 一张双轴图：横轴块大小，左轴 `copy_bytes`（降），右轴 `metadata_bytes`（升），标出总内存最低点 |
 | 预期 | U 型；256 B 元数据最高、4 KiB 拷贝最高，最优落在中间档 |
