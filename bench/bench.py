@@ -1,8 +1,13 @@
-"""bench.py：S3 三基线统一实验入口（T2 陈苗苗，契约② CLI 冻结口径）。
+"""bench.py：S3 三基线 + S4 三方案统一实验入口（T2 陈苗苗，契约② CLI 冻结口径）。
 
 命令（契约② 第 3 节 / S3 分工 12/02）：
-    python bench/bench.py --baseline serial,naive,runtime --repeat 3 --out results.json
-    python -m json.tool results.json > /dev/null
+    python bench/bench.py --baseline serial,naive,runtime --repeat 3 --out results/s3-*.json
+    python -m json.tool results/s3-*.json > /dev/null
+
+S4 三方案（S4-01 §5 / S4 分工 §5，`--baseline` 接受策略名，数据 s4- 前缀隔离）：
+    python bench/bench.py --baseline cow-whole,cow-two-seg,cow-block --repeat 3 --out results/s4-*.json
+    两类负载 append-only / random-modify 各跑一遍；每方案共用 L2 前缀 + seed 20261111；
+    offset 序列固定（S4-01 §2）：append [2048..3328]，random [910,548,707,320,938,642]。
 
 三基线（S3-01 第 2.1 节，naive 不是 fifo 的别名）：
 - serial ：workers=1 + FIFO，每 Agent 一份完整上下文；排除「并行本身」；
@@ -50,7 +55,9 @@ for _p in (str(_BENCH_DIR), str(_ROOT)):
 
 from runtime.agent import AgentTable  # noqa: E402
 from runtime.bus import MessageBus  # noqa: E402
-from runtime.context import ContextStore  # noqa: E402
+from runtime.context import (  # noqa: E402
+    COW_BLOCK, COW_TWO_SEG, COW_WHOLE, ContextStore,
+)
 from runtime.fault import FaultDomain  # noqa: E402
 from runtime.graph import Task, TaskGraph  # noqa: E402
 from runtime.observer import Observer  # noqa: E402
@@ -62,7 +69,18 @@ SCENARIO_TASKS = getattr(scenario, "TASKS", [])
 
 SEED = 20261111
 VALID_BASELINES = ("serial", "naive", "runtime")
+# S4 三方案（S4-01 §5）：策略名同时作为 --baseline 值，数据独立 s4- 前缀
+COW_POLICIES = (COW_WHOLE, COW_TWO_SEG, COW_BLOCK)
+ALL_BASELINES = VALID_BASELINES + COW_POLICIES
 DEFAULT_BASELINES = ",".join(VALID_BASELINES)
+# S4 两类负载序列（S4-01 §2 冻结）：L2 前缀 2048B，chunk 256B，seed 20261111
+S4_PREFIX_BYTES = 2048
+S4_CHUNK = 256
+S4_OFFSETS_APPEND = tuple(2048 + S4_CHUNK * i for i in range(6))
+S4_OFFSETS_RANDOM = (910, 548, 707, 320, 938, 642)  # random.Random(20261111).randrange(0,1793) 对拍值
+S4_LOADS = ("append-only", "random-modify")
+S4_BLOCK_SIZES = (256, 512, 1024, 2048, 4096)  # S4-01 §3 五档
+S4_BLOCK_SIZE_DEFAULT = 512
 
 # S3-01 第 1.2 节：任务前缀 -> agent_id（不用一任务一 Agent 的 S1 简化口径）
 _AGENT_BY_PREFIX = (
@@ -184,6 +202,38 @@ def _setup_context(baseline: str, load: dict, load_id: str,
     return ctx, current
 
 
+def s4_offsets(load_seq: str) -> tuple[int, ...]:
+    """S4 两类负载的固定 offset 序列（S4-01 §2，同种子可重放、对拍值冻结）。"""
+    if load_seq == "append-only":
+        return S4_OFFSETS_APPEND
+    if load_seq == "random-modify":
+        return S4_OFFSETS_RANDOM
+    raise ValueError(f"未知 S4 负载序列: {load_seq!r}，可选 {S4_LOADS}")
+
+
+def _setup_context_s4(policy: str, load_seq: str, block_size: int,
+                      max_context_bytes: int = 8192) -> tuple[ContextStore, str]:
+    """S4 三方案上下文：共用 L2 前缀 2048B + 固定 offset 序列，只换策略开关。
+
+    两 Agent 同域共享同一前缀；每次写入前重建共享（refs=2），使 6 次写入
+    全部落在 refs>1 复制分支——三方案输入完全相同，差异只来自复制粒度。
+    """
+    ctx = ContextStore(
+        max_context_bytes=max_context_bytes,
+        cow_policy=policy,
+        block_size=block_size,
+    )
+    ctx.set_domain("a", "D1")
+    ctx.set_domain("b", "D1")
+    prefix = "P" * S4_PREFIX_BYTES
+    cid = ctx.acquire("a", prefix)
+    for i, offset in enumerate(s4_offsets(load_seq)):
+        if i > 0:
+            ctx.grant("a", cid, "b")  # 重建 refs=2，6 次都触发复制判定点
+        cid = ctx.write("a", cid, b"X" * S4_CHUNK, offset=offset)
+    return ctx, cid
+
+
 def _setup_bus(load_id: str, bus_ctx: ContextStore,
                current: dict[str, str]) -> MessageBus | None:
     """runtime 基线：沿 DAG 传递 ctx_ref（引用，不做序列化拷贝，M4）。"""
@@ -199,8 +249,14 @@ def _setup_bus(load_id: str, bus_ctx: ContextStore,
     return bus
 
 
-def run_once(baseline: str, load_id: str, load: dict) -> dict:
-    """跑一轮指定基线 × 负载，返回契约② 结构的 metrics + detail。"""
+def run_once(baseline: str, load_id: str, load: dict,
+             cow_policy: str | None = None, load_seq: str | None = None,
+             block_size: int = S4_BLOCK_SIZE_DEFAULT) -> dict:
+    """跑一轮指定基线 × 负载，返回契约② 结构的 metrics + detail。
+
+    S4 三方案：cow_policy 非空时用策略化 ContextStore + 固定 offset 序列，
+    调度仍走 runtime（五机制），七项字段采集点不变（S4-01 §5）。
+    """
     normal, spawned, total, ordered_ids = build_tasks(load)
     table = AgentTable()
     resources = ResourceManager()
@@ -230,7 +286,15 @@ def run_once(baseline: str, load_id: str, load: dict) -> dict:
             sched.submit(task)
 
     agents = {t.agent_id for t in normal + spawned}
-    ctx, current = _setup_context(baseline, load, load_id, agents)
+    if cow_policy is not None:
+        # S4：三方案共用 runtime 调度，只替换 ContextStore 策略与写入序列
+        ctx, cid = _setup_context_s4(
+            cow_policy, load_seq or S4_LOADS[0], block_size,
+            max_context_bytes=int(load.get("max_context_bytes", 8192)),
+        )
+        current: dict[str, str] = {"a": cid}
+    else:
+        ctx, current = _setup_context(baseline, load, load_id, agents)
     table.bind_resources(resources, ctx)
     if fd is not None:
         for agent in sorted(agents):
@@ -311,37 +375,65 @@ def run_once(baseline: str, load_id: str, load: dict) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="S3 三基线一键实验（契约② CLI）")
+    parser = argparse.ArgumentParser(description="S3 三基线 / S4 三方案一键实验（契约② CLI）")
     parser.add_argument("--baseline", default=DEFAULT_BASELINES,
-                        help=f"逗号分隔，可选 {','.join(VALID_BASELINES)}")
+                        help=f"逗号分隔，可选 {','.join(ALL_BASELINES)}；"
+                             f"S4 传 {','.join(COW_POLICIES)}")
     parser.add_argument("--repeat", type=int, default=3)
     parser.add_argument("--out", type=Path, help="输出 JSON 路径；缺省按时间戳写入 results/")
     parser.add_argument("--load", default=None,
-                        help="逗号分隔的 load_id；缺省运行场景提供的全部负载")
+                        help="S3: 逗号分隔 load_id；S4: append-only / random-modify")
+    parser.add_argument("--block-size", type=int, default=S4_BLOCK_SIZE_DEFAULT,
+                        help="S4 cow-block 块大小（256/512/1024/2048/4096）；默认 512")
     args = parser.parse_args()
 
     baselines = [b.strip() for b in args.baseline.split(",")]
-    bad = [b for b in baselines if b not in VALID_BASELINES]
+    bad = [b for b in baselines if b not in ALL_BASELINES]
     if bad:
-        parser.error(f"--baseline 只能使用 {','.join(VALID_BASELINES)}，收到 {bad}")
+        parser.error(f"--baseline 只能使用 {','.join(ALL_BASELINES)}，收到 {bad}")
     if args.repeat < 1:
         parser.error("--repeat 必须 > 0")
-
-    loads = iter_loads()
-    if args.load:
-        wanted = [x.strip() for x in args.load.split(",")]
-        missing = [x for x in wanted if x not in loads]
-        if missing:
-            parser.error(f"--load 不存在: {missing}；可选 {sorted(loads)}")
-        loads = {k: loads[k] for k in wanted}
+    is_s4 = all(b in COW_POLICIES for b in baselines)
+    if any(b in COW_POLICIES for b in baselines) and not is_s4:
+        parser.error("S4 策略名不能与 S3 基线混用；S4 只传 cow-whole,cow-two-seg,cow-block")
 
     runs = []
-    for load_id, load in loads.items():
-        for baseline in baselines:
-            for repeat in range(1, args.repeat + 1):
-                entry = run_once(baseline, load_id, load)
-                entry["repeat"] = repeat
-                runs.append(entry)
+    if is_s4:
+        # S4：策略 × 两类负载 × repeat，数据 s4- 前缀与 s3- 严格隔离
+        seqs = [x.strip() for x in args.load.split(",")] if args.load else list(S4_LOADS)
+        bad_seq = [s for s in seqs if s not in S4_LOADS]
+        if bad_seq:
+            parser.error(f"--load S4 只支持 {S4_LOADS}，收到 {bad_seq}")
+        for policy in baselines:
+            for seq in seqs:
+                for repeat in range(1, args.repeat + 1):
+                    # 调度走 runtime（五机制），只替换上下文策略与写入序列
+                    entry = run_once(
+                        "runtime", f"s4-{seq}", {"tasks": [], "fault": [],
+                                                  "max_context_bytes": 8192},
+                        cow_policy=policy, load_seq=seq, block_size=args.block_size,
+                    )
+                    entry["baseline"] = policy
+                    entry["load"] = seq
+                    entry["repeat"] = repeat
+                    entry["detail"]["cow_policy"] = policy
+                    entry["detail"]["load_seq"] = seq
+                    entry["detail"]["block_size"] = args.block_size
+                    runs.append(entry)
+    else:
+        loads = iter_loads()
+        if args.load:
+            wanted = [x.strip() for x in args.load.split(",")]
+            missing = [x for x in wanted if x not in loads]
+            if missing:
+                parser.error(f"--load 不存在: {missing}；可选 {sorted(loads)}")
+            loads = {k: loads[k] for k in wanted}
+        for load_id, load in loads.items():
+            for baseline in baselines:
+                for repeat in range(1, args.repeat + 1):
+                    entry = run_once(baseline, load_id, load)
+                    entry["repeat"] = repeat
+                    runs.append(entry)
 
     results = {
         "meta": {
@@ -353,9 +445,12 @@ def main() -> None:
             "data_source": ("runtime_v1_v2_real"
                             if all(r["detail"]["data_source"] == "runtime_v1_v2_real"
                                    for r in runs) else "debug_tracemalloc"),
-            "load_source": "bench/scenario.py（LOADS/TASKS）",
+            "load_source": ("S4-01 §2 固定 offset 序列（append-only/random-modify）"
+                            if is_s4 else "bench/scenario.py（LOADS/TASKS）"),
             "note": ("契约② 七项口径；peak_rss_mb 在 Linux 取 getrusage、Windows "
-                     "本地调试取 tracemalloc；sched_overhead_pct 分母为 makespan_ms"),
+                     "本地调试取 tracemalloc；sched_overhead_pct 分母为 makespan_ms；"
+                     + ("S4 copy_bytes 按复制块字节计，与 s3- 分图不混算"
+                        if is_s4 else "s3- 数据冻结")),
         },
         "runs": runs,
     }
@@ -363,7 +458,8 @@ def main() -> None:
     results_dir = _ROOT / "results"
     results_dir.mkdir(exist_ok=True)
     timestamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
-    output_path = args.out or results_dir / f"s3-{timestamp}.json"
+    prefix = "s4" if is_s4 else "s3"
+    output_path = args.out or results_dir / f"{prefix}-{timestamp}.json"
     if output_path.exists():
         parser.error(f"结果文件已存在，原始 JSON 禁止覆盖：{output_path}")
     with output_path.open("x", encoding="utf-8") as f:
@@ -371,18 +467,28 @@ def main() -> None:
         f.write("\n")
 
     print(f"已保存 {len(runs)} 条记录：{output_path}")
-    for load_id in loads:
-        for baseline in baselines:
-            vals = [r["metrics"]["makespan_ms"] for r in runs
-                    if r["baseline"] == baseline and r["load"] == load_id]
-            serial_val = next(
-                (r["metrics"]["makespan_ms"] for r in runs
-                 if r["baseline"] == "serial" and r["load"] == load_id), None,
-            )
-            line = f"  {load_id:>12} {baseline:>8}: makespan 各次 = {vals}"
-            if serial_val:
-                line += f" | 相对 serial 加速比 = {serial_val / (sum(vals) / len(vals)):.2f}x"
-            print(line)
+    if is_s4:
+        # S4 按策略 × 负载报 copy_count / copy_bytes / 诊断量（makespan 三方案不变）
+        for policy in baselines:
+            for seq in seqs:
+                picked = [r for r in runs if r["baseline"] == policy and r["load"] == seq]
+                cb = [r["metrics"]["copy_bytes"] for r in picked]
+                cc = [r["metrics"]["copy_count"] for r in picked]
+                md = [r["detail"]["context_stats"]["metadata_bytes"] for r in picked]
+                print(f"  {policy:>12} {seq:>14}: copy_count={cc} copy_bytes={cb} metadata_bytes={md}")
+    else:
+        for load_id in loads:
+            for baseline in baselines:
+                vals = [r["metrics"]["makespan_ms"] for r in runs
+                        if r["baseline"] == baseline and r["load"] == load_id]
+                serial_val = next(
+                    (r["metrics"]["makespan_ms"] for r in runs
+                     if r["baseline"] == "serial" and r["load"] == load_id), None,
+                )
+                line = f"  {load_id:>12} {baseline:>8}: makespan 各次 = {vals}"
+                if serial_val:
+                    line += f" | 相对 serial 加速比 = {serial_val / (sum(vals) / len(vals)):.2f}x"
+                print(line)
 
 
 if __name__ == "__main__":

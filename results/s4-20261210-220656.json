@@ -1,0 +1,914 @@
+{
+  "meta": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "kernel": "11",
+    "python": "3.13.14",
+    "seed": 20261111,
+    "repeat": 3,
+    "data_source": "debug_tracemalloc",
+    "load_source": "S4-01 §2 固定 offset 序列（append-only/random-modify）",
+    "note": "契约② 七项口径；peak_rss_mb 在 Linux 取 getrusage、Windows 本地调试取 tracemalloc；sched_overhead_pct 分母为 makespan_ms；S4 copy_bytes 按复制块字节计，与 s3- 分图不混算"
+  },
+  "runs": [
+    {
+      "baseline": "cow-whole",
+      "load": "append-only",
+      "repeat": 1,
+      "metrics": {
+        "makespan_ms": 0.0,
+        "copy_count": 5,
+        "copy_bytes": 15360,
+        "peak_rss_mb": 0.003,
+        "sched_overhead_pct": 0.0,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "vd",
+        "workers": 3,
+        "waiting_ms_total": 0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 0,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 0,
+        "data_source": "debug_tracemalloc",
+        "context_stats": {
+          "copy_count": 5,
+          "copy_bytes": 15360,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0,
+          "block_copy_count": 0,
+          "metadata_bytes": 0
+        },
+        "bus_stats": null,
+        "fault_stats": {
+          "recovery_ms": null,
+          "affected_tasks": 0,
+          "members": 0,
+          "failure_count": 0,
+          "breaker_open": [],
+          "injected": []
+        },
+        "observer_agents": 0,
+        "observer_graph_nodes": 0,
+        "total_slice_ms": 0,
+        "note": "",
+        "cow_policy": "cow-whole",
+        "load_seq": "append-only",
+        "block_size": 512
+      }
+    },
+    {
+      "baseline": "cow-whole",
+      "load": "append-only",
+      "repeat": 2,
+      "metrics": {
+        "makespan_ms": 0.0,
+        "copy_count": 5,
+        "copy_bytes": 15360,
+        "peak_rss_mb": 0.003,
+        "sched_overhead_pct": 0.0,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "vd",
+        "workers": 3,
+        "waiting_ms_total": 0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 0,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 0,
+        "data_source": "debug_tracemalloc",
+        "context_stats": {
+          "copy_count": 5,
+          "copy_bytes": 15360,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0,
+          "block_copy_count": 0,
+          "metadata_bytes": 0
+        },
+        "bus_stats": null,
+        "fault_stats": {
+          "recovery_ms": null,
+          "affected_tasks": 0,
+          "members": 0,
+          "failure_count": 0,
+          "breaker_open": [],
+          "injected": []
+        },
+        "observer_agents": 0,
+        "observer_graph_nodes": 0,
+        "total_slice_ms": 0,
+        "note": "",
+        "cow_policy": "cow-whole",
+        "load_seq": "append-only",
+        "block_size": 512
+      }
+    },
+    {
+      "baseline": "cow-whole",
+      "load": "append-only",
+      "repeat": 3,
+      "metrics": {
+        "makespan_ms": 0.0,
+        "copy_count": 5,
+        "copy_bytes": 15360,
+        "peak_rss_mb": 0.003,
+        "sched_overhead_pct": 0.0,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "vd",
+        "workers": 3,
+        "waiting_ms_total": 0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 0,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 0,
+        "data_source": "debug_tracemalloc",
+        "context_stats": {
+          "copy_count": 5,
+          "copy_bytes": 15360,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0,
+          "block_copy_count": 0,
+          "metadata_bytes": 0
+        },
+        "bus_stats": null,
+        "fault_stats": {
+          "recovery_ms": null,
+          "affected_tasks": 0,
+          "members": 0,
+          "failure_count": 0,
+          "breaker_open": [],
+          "injected": []
+        },
+        "observer_agents": 0,
+        "observer_graph_nodes": 0,
+        "total_slice_ms": 0,
+        "note": "",
+        "cow_policy": "cow-whole",
+        "load_seq": "append-only",
+        "block_size": 512
+      }
+    },
+    {
+      "baseline": "cow-whole",
+      "load": "random-modify",
+      "repeat": 1,
+      "metrics": {
+        "makespan_ms": 0.0,
+        "copy_count": 5,
+        "copy_bytes": 10240,
+        "peak_rss_mb": 0.003,
+        "sched_overhead_pct": 0.0,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "vd",
+        "workers": 3,
+        "waiting_ms_total": 0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 0,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 0,
+        "data_source": "debug_tracemalloc",
+        "context_stats": {
+          "copy_count": 5,
+          "copy_bytes": 10240,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0,
+          "block_copy_count": 0,
+          "metadata_bytes": 0
+        },
+        "bus_stats": null,
+        "fault_stats": {
+          "recovery_ms": null,
+          "affected_tasks": 0,
+          "members": 0,
+          "failure_count": 0,
+          "breaker_open": [],
+          "injected": []
+        },
+        "observer_agents": 0,
+        "observer_graph_nodes": 0,
+        "total_slice_ms": 0,
+        "note": "",
+        "cow_policy": "cow-whole",
+        "load_seq": "random-modify",
+        "block_size": 512
+      }
+    },
+    {
+      "baseline": "cow-whole",
+      "load": "random-modify",
+      "repeat": 2,
+      "metrics": {
+        "makespan_ms": 0.0,
+        "copy_count": 5,
+        "copy_bytes": 10240,
+        "peak_rss_mb": 0.003,
+        "sched_overhead_pct": 0.0,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "vd",
+        "workers": 3,
+        "waiting_ms_total": 0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 0,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 0,
+        "data_source": "debug_tracemalloc",
+        "context_stats": {
+          "copy_count": 5,
+          "copy_bytes": 10240,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0,
+          "block_copy_count": 0,
+          "metadata_bytes": 0
+        },
+        "bus_stats": null,
+        "fault_stats": {
+          "recovery_ms": null,
+          "affected_tasks": 0,
+          "members": 0,
+          "failure_count": 0,
+          "breaker_open": [],
+          "injected": []
+        },
+        "observer_agents": 0,
+        "observer_graph_nodes": 0,
+        "total_slice_ms": 0,
+        "note": "",
+        "cow_policy": "cow-whole",
+        "load_seq": "random-modify",
+        "block_size": 512
+      }
+    },
+    {
+      "baseline": "cow-whole",
+      "load": "random-modify",
+      "repeat": 3,
+      "metrics": {
+        "makespan_ms": 0.0,
+        "copy_count": 5,
+        "copy_bytes": 10240,
+        "peak_rss_mb": 0.003,
+        "sched_overhead_pct": 0.0,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "vd",
+        "workers": 3,
+        "waiting_ms_total": 0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 0,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 0,
+        "data_source": "debug_tracemalloc",
+        "context_stats": {
+          "copy_count": 5,
+          "copy_bytes": 10240,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0,
+          "block_copy_count": 0,
+          "metadata_bytes": 0
+        },
+        "bus_stats": null,
+        "fault_stats": {
+          "recovery_ms": null,
+          "affected_tasks": 0,
+          "members": 0,
+          "failure_count": 0,
+          "breaker_open": [],
+          "injected": []
+        },
+        "observer_agents": 0,
+        "observer_graph_nodes": 0,
+        "total_slice_ms": 0,
+        "note": "",
+        "cow_policy": "cow-whole",
+        "load_seq": "random-modify",
+        "block_size": 512
+      }
+    },
+    {
+      "baseline": "cow-two-seg",
+      "load": "append-only",
+      "repeat": 1,
+      "metrics": {
+        "makespan_ms": 0.0,
+        "copy_count": 5,
+        "copy_bytes": 1280,
+        "peak_rss_mb": 0.003,
+        "sched_overhead_pct": 0.0,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "vd",
+        "workers": 3,
+        "waiting_ms_total": 0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 0,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 0,
+        "data_source": "debug_tracemalloc",
+        "context_stats": {
+          "copy_count": 5,
+          "copy_bytes": 1280,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0,
+          "block_copy_count": 0,
+          "metadata_bytes": 0
+        },
+        "bus_stats": null,
+        "fault_stats": {
+          "recovery_ms": null,
+          "affected_tasks": 0,
+          "members": 0,
+          "failure_count": 0,
+          "breaker_open": [],
+          "injected": []
+        },
+        "observer_agents": 0,
+        "observer_graph_nodes": 0,
+        "total_slice_ms": 0,
+        "note": "",
+        "cow_policy": "cow-two-seg",
+        "load_seq": "append-only",
+        "block_size": 512
+      }
+    },
+    {
+      "baseline": "cow-two-seg",
+      "load": "append-only",
+      "repeat": 2,
+      "metrics": {
+        "makespan_ms": 0.0,
+        "copy_count": 5,
+        "copy_bytes": 1280,
+        "peak_rss_mb": 0.003,
+        "sched_overhead_pct": 0.0,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "vd",
+        "workers": 3,
+        "waiting_ms_total": 0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 0,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 0,
+        "data_source": "debug_tracemalloc",
+        "context_stats": {
+          "copy_count": 5,
+          "copy_bytes": 1280,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0,
+          "block_copy_count": 0,
+          "metadata_bytes": 0
+        },
+        "bus_stats": null,
+        "fault_stats": {
+          "recovery_ms": null,
+          "affected_tasks": 0,
+          "members": 0,
+          "failure_count": 0,
+          "breaker_open": [],
+          "injected": []
+        },
+        "observer_agents": 0,
+        "observer_graph_nodes": 0,
+        "total_slice_ms": 0,
+        "note": "",
+        "cow_policy": "cow-two-seg",
+        "load_seq": "append-only",
+        "block_size": 512
+      }
+    },
+    {
+      "baseline": "cow-two-seg",
+      "load": "append-only",
+      "repeat": 3,
+      "metrics": {
+        "makespan_ms": 0.0,
+        "copy_count": 5,
+        "copy_bytes": 1280,
+        "peak_rss_mb": 0.003,
+        "sched_overhead_pct": 0.0,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "vd",
+        "workers": 3,
+        "waiting_ms_total": 0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 0,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 0,
+        "data_source": "debug_tracemalloc",
+        "context_stats": {
+          "copy_count": 5,
+          "copy_bytes": 1280,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0,
+          "block_copy_count": 0,
+          "metadata_bytes": 0
+        },
+        "bus_stats": null,
+        "fault_stats": {
+          "recovery_ms": null,
+          "affected_tasks": 0,
+          "members": 0,
+          "failure_count": 0,
+          "breaker_open": [],
+          "injected": []
+        },
+        "observer_agents": 0,
+        "observer_graph_nodes": 0,
+        "total_slice_ms": 0,
+        "note": "",
+        "cow_policy": "cow-two-seg",
+        "load_seq": "append-only",
+        "block_size": 512
+      }
+    },
+    {
+      "baseline": "cow-two-seg",
+      "load": "random-modify",
+      "repeat": 1,
+      "metrics": {
+        "makespan_ms": 0.0,
+        "copy_count": 5,
+        "copy_bytes": 10240,
+        "peak_rss_mb": 0.003,
+        "sched_overhead_pct": 0.0,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "vd",
+        "workers": 3,
+        "waiting_ms_total": 0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 0,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 0,
+        "data_source": "debug_tracemalloc",
+        "context_stats": {
+          "copy_count": 5,
+          "copy_bytes": 10240,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0,
+          "block_copy_count": 0,
+          "metadata_bytes": 0
+        },
+        "bus_stats": null,
+        "fault_stats": {
+          "recovery_ms": null,
+          "affected_tasks": 0,
+          "members": 0,
+          "failure_count": 0,
+          "breaker_open": [],
+          "injected": []
+        },
+        "observer_agents": 0,
+        "observer_graph_nodes": 0,
+        "total_slice_ms": 0,
+        "note": "",
+        "cow_policy": "cow-two-seg",
+        "load_seq": "random-modify",
+        "block_size": 512
+      }
+    },
+    {
+      "baseline": "cow-two-seg",
+      "load": "random-modify",
+      "repeat": 2,
+      "metrics": {
+        "makespan_ms": 0.0,
+        "copy_count": 5,
+        "copy_bytes": 10240,
+        "peak_rss_mb": 0.003,
+        "sched_overhead_pct": 0.0,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "vd",
+        "workers": 3,
+        "waiting_ms_total": 0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 0,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 0,
+        "data_source": "debug_tracemalloc",
+        "context_stats": {
+          "copy_count": 5,
+          "copy_bytes": 10240,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0,
+          "block_copy_count": 0,
+          "metadata_bytes": 0
+        },
+        "bus_stats": null,
+        "fault_stats": {
+          "recovery_ms": null,
+          "affected_tasks": 0,
+          "members": 0,
+          "failure_count": 0,
+          "breaker_open": [],
+          "injected": []
+        },
+        "observer_agents": 0,
+        "observer_graph_nodes": 0,
+        "total_slice_ms": 0,
+        "note": "",
+        "cow_policy": "cow-two-seg",
+        "load_seq": "random-modify",
+        "block_size": 512
+      }
+    },
+    {
+      "baseline": "cow-two-seg",
+      "load": "random-modify",
+      "repeat": 3,
+      "metrics": {
+        "makespan_ms": 0.0,
+        "copy_count": 5,
+        "copy_bytes": 10240,
+        "peak_rss_mb": 0.003,
+        "sched_overhead_pct": 0.0,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "vd",
+        "workers": 3,
+        "waiting_ms_total": 0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 0,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 0,
+        "data_source": "debug_tracemalloc",
+        "context_stats": {
+          "copy_count": 5,
+          "copy_bytes": 10240,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0,
+          "block_copy_count": 0,
+          "metadata_bytes": 0
+        },
+        "bus_stats": null,
+        "fault_stats": {
+          "recovery_ms": null,
+          "affected_tasks": 0,
+          "members": 0,
+          "failure_count": 0,
+          "breaker_open": [],
+          "injected": []
+        },
+        "observer_agents": 0,
+        "observer_graph_nodes": 0,
+        "total_slice_ms": 0,
+        "note": "",
+        "cow_policy": "cow-two-seg",
+        "load_seq": "random-modify",
+        "block_size": 512
+      }
+    },
+    {
+      "baseline": "cow-block",
+      "load": "append-only",
+      "repeat": 1,
+      "metrics": {
+        "makespan_ms": 0.0,
+        "copy_count": 5,
+        "copy_bytes": 2048,
+        "peak_rss_mb": 0.003,
+        "sched_overhead_pct": 0.0,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "vd",
+        "workers": 3,
+        "waiting_ms_total": 0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 0,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 0,
+        "data_source": "debug_tracemalloc",
+        "context_stats": {
+          "copy_count": 5,
+          "copy_bytes": 2048,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0,
+          "block_copy_count": 5,
+          "metadata_bytes": 2304
+        },
+        "bus_stats": null,
+        "fault_stats": {
+          "recovery_ms": null,
+          "affected_tasks": 0,
+          "members": 0,
+          "failure_count": 0,
+          "breaker_open": [],
+          "injected": []
+        },
+        "observer_agents": 0,
+        "observer_graph_nodes": 0,
+        "total_slice_ms": 0,
+        "note": "",
+        "cow_policy": "cow-block",
+        "load_seq": "append-only",
+        "block_size": 512
+      }
+    },
+    {
+      "baseline": "cow-block",
+      "load": "append-only",
+      "repeat": 2,
+      "metrics": {
+        "makespan_ms": 0.0,
+        "copy_count": 5,
+        "copy_bytes": 2048,
+        "peak_rss_mb": 0.003,
+        "sched_overhead_pct": 0.0,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "vd",
+        "workers": 3,
+        "waiting_ms_total": 0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 0,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 0,
+        "data_source": "debug_tracemalloc",
+        "context_stats": {
+          "copy_count": 5,
+          "copy_bytes": 2048,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0,
+          "block_copy_count": 5,
+          "metadata_bytes": 2304
+        },
+        "bus_stats": null,
+        "fault_stats": {
+          "recovery_ms": null,
+          "affected_tasks": 0,
+          "members": 0,
+          "failure_count": 0,
+          "breaker_open": [],
+          "injected": []
+        },
+        "observer_agents": 0,
+        "observer_graph_nodes": 0,
+        "total_slice_ms": 0,
+        "note": "",
+        "cow_policy": "cow-block",
+        "load_seq": "append-only",
+        "block_size": 512
+      }
+    },
+    {
+      "baseline": "cow-block",
+      "load": "append-only",
+      "repeat": 3,
+      "metrics": {
+        "makespan_ms": 0.0,
+        "copy_count": 5,
+        "copy_bytes": 2048,
+        "peak_rss_mb": 0.003,
+        "sched_overhead_pct": 0.0,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "vd",
+        "workers": 3,
+        "waiting_ms_total": 0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 0,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 0,
+        "data_source": "debug_tracemalloc",
+        "context_stats": {
+          "copy_count": 5,
+          "copy_bytes": 2048,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0,
+          "block_copy_count": 5,
+          "metadata_bytes": 2304
+        },
+        "bus_stats": null,
+        "fault_stats": {
+          "recovery_ms": null,
+          "affected_tasks": 0,
+          "members": 0,
+          "failure_count": 0,
+          "breaker_open": [],
+          "injected": []
+        },
+        "observer_agents": 0,
+        "observer_graph_nodes": 0,
+        "total_slice_ms": 0,
+        "note": "",
+        "cow_policy": "cow-block",
+        "load_seq": "append-only",
+        "block_size": 512
+      }
+    },
+    {
+      "baseline": "cow-block",
+      "load": "random-modify",
+      "repeat": 1,
+      "metrics": {
+        "makespan_ms": 0.0,
+        "copy_count": 5,
+        "copy_bytes": 3584,
+        "peak_rss_mb": 0.003,
+        "sched_overhead_pct": 0.0,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "vd",
+        "workers": 3,
+        "waiting_ms_total": 0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 0,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 0,
+        "data_source": "debug_tracemalloc",
+        "context_stats": {
+          "copy_count": 5,
+          "copy_bytes": 3584,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0,
+          "block_copy_count": 7,
+          "metadata_bytes": 1536
+        },
+        "bus_stats": null,
+        "fault_stats": {
+          "recovery_ms": null,
+          "affected_tasks": 0,
+          "members": 0,
+          "failure_count": 0,
+          "breaker_open": [],
+          "injected": []
+        },
+        "observer_agents": 0,
+        "observer_graph_nodes": 0,
+        "total_slice_ms": 0,
+        "note": "",
+        "cow_policy": "cow-block",
+        "load_seq": "random-modify",
+        "block_size": 512
+      }
+    },
+    {
+      "baseline": "cow-block",
+      "load": "random-modify",
+      "repeat": 2,
+      "metrics": {
+        "makespan_ms": 0.0,
+        "copy_count": 5,
+        "copy_bytes": 3584,
+        "peak_rss_mb": 0.003,
+        "sched_overhead_pct": 0.0,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "vd",
+        "workers": 3,
+        "waiting_ms_total": 0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 0,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 0,
+        "data_source": "debug_tracemalloc",
+        "context_stats": {
+          "copy_count": 5,
+          "copy_bytes": 3584,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0,
+          "block_copy_count": 7,
+          "metadata_bytes": 1536
+        },
+        "bus_stats": null,
+        "fault_stats": {
+          "recovery_ms": null,
+          "affected_tasks": 0,
+          "members": 0,
+          "failure_count": 0,
+          "breaker_open": [],
+          "injected": []
+        },
+        "observer_agents": 0,
+        "observer_graph_nodes": 0,
+        "total_slice_ms": 0,
+        "note": "",
+        "cow_policy": "cow-block",
+        "load_seq": "random-modify",
+        "block_size": 512
+      }
+    },
+    {
+      "baseline": "cow-block",
+      "load": "random-modify",
+      "repeat": 3,
+      "metrics": {
+        "makespan_ms": 0.0,
+        "copy_count": 5,
+        "copy_bytes": 3584,
+        "peak_rss_mb": 0.003,
+        "sched_overhead_pct": 0.0,
+        "recovery_ms": null,
+        "affected_tasks": null
+      },
+      "detail": {
+        "policy": "vd",
+        "workers": 3,
+        "waiting_ms_total": 0,
+        "ready_len": 0,
+        "deadline_miss": 0,
+        "transitions": 0,
+        "illegal_intercepts": 0,
+        "reclaimed_handles": 0,
+        "data_source": "debug_tracemalloc",
+        "context_stats": {
+          "copy_count": 5,
+          "copy_bytes": 3584,
+          "share_hit_rate": 0.0,
+          "perm_denied": 0,
+          "trim_count": 0,
+          "block_copy_count": 7,
+          "metadata_bytes": 1536
+        },
+        "bus_stats": null,
+        "fault_stats": {
+          "recovery_ms": null,
+          "affected_tasks": 0,
+          "members": 0,
+          "failure_count": 0,
+          "breaker_open": [],
+          "injected": []
+        },
+        "observer_agents": 0,
+        "observer_graph_nodes": 0,
+        "total_slice_ms": 0,
+        "note": "",
+        "cow_policy": "cow-block",
+        "load_seq": "random-modify",
+        "block_size": 512
+      }
+    }
+  ]
+}
