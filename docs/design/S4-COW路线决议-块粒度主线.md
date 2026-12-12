@@ -134,7 +134,7 @@ metadata(B)   ≈ N × 每块元数据 = 上下文长度/B × 常数  → 随 B 
 | 层级 | 运行时基线（调度 + 上下文策略整体） | `runtime` 基线**内部**的上下文复制策略变体 |
 | 指标侧重 | 七项全报 | 重点 `copy_count` / `copy_bytes` / `peak_rss_mb` |
 
-落地方式：S4 在 `runtime` 基线上加一个策略开关（如 `--cow-policy cow-whole|cow-two-seg|cow-block`），三方案共用同一场景、种子与 stub；`serial` / `naive` 维持 S3 冻结实现不动。这样 S3 的 27 条数据不被推翻，S4 新增的是一层对照实验。
+落地方式：S4 在 `runtime` 基线上加一个策略开关——决议起草时举例写作 `--cow-policy`，**T2 落地时复用契约②已有的 `--baseline` 入口，实际 CLI 为 `--baseline cow-whole|cow-two-seg|cow-block`**（`cow_policy` 只是 `ContextStore` 构造参数名，以 12/12 更新的 S4-01 v1.1 为准）；三方案共用同一场景、种子与 stub；`serial` / `naive` 维持 S3 冻结实现不动。这样 S3 的 27 条数据不被推翻，S4 新增的是一层对照实验。
 
 ---
 

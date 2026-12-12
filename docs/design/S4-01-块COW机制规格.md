@@ -146,7 +146,7 @@ offsets_random = [r.randrange(0, 2048 - 256 + 1) for _ in range(6)]
   - `cow-whole`：忽略 `offset`，`refs>1` 复制整对象（**冻结实现，不改**）。
   - `cow-two-seg`：按 `offset` 判断落前缀还是后缀；后缀就地追加，前缀改写整段复制。
   - `cow-block`：按 `offset // B` 定位命中块，只复制命中块，未改块共享。
-- 策略开关：`--cow-policy cow-whole|cow-two-seg|cow-block`，默认值 `cow-whole`（保证不加开关时行为 = S3 冻结行为）。
+- 策略开关：**CLI 实际参数为 `--baseline cow-whole|cow-two-seg|cow-block`**（T2 在 `bench/bench.py` 复用契约②已有的 `--baseline` 入口，未新开 `--cow-policy`；`cow_policy` 是 `ContextStore` 构造参数名，不是命令行参数）。默认值：S3 三基线为 `serial,naive,runtime`，显式传 `cow-*` 才走 S4 三方案，保证默认命令行为 = S3 冻结行为。
 - 数据归档：`s4-<负载>-<策略>-<块大小>-<时间戳>.json`，与 `s3-` 完全隔离；块大小非 5 档实验时该字段记 `n/a`。
 - 七项指标字段名、单位、采集点全部沿用契约②；新增量只进 `meta` / 诊断区，不进七项主字段。
 
@@ -168,6 +168,7 @@ offsets_random = [r.randrange(0, 2048 - 256 + 1) for _ in range(6)]
 | 版本 | 日期 | 变更 | 说明 |
 | --- | --- | --- | --- |
 | v1 | 2026-12-09 | 首版：块表 dict 裁决、两类负载序列与对拍值、5 档参数、计数口径消歧 | T1 核心抽象，本人 review 后单独 commit |
+| v1.1 | 2026-12-12 | §5 策略开关更名：CLI 用 `--baseline cow-*`（复用契约②入口），非 `--cow-policy`；`cow_policy` 仅为构造参数 | 与 T2 落地 `122a64f` 的实际 CLI 对齐，避免复验时命令无效 |
 
 ---
 

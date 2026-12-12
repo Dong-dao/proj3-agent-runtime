@@ -95,3 +95,30 @@
 - `naive` 是每 Agent 一份完整上下文的独立基线，不是 `fifo` 的别名；`fifo` 只作为 S1 历史字段名出现。
 
 依据：《整体规划》第八节七项指标口径、《设计理念技术路线技术栈》6.2 节、契约①第 4 节、T2 已落地的 `runtime/context.py`、11/24 队友提交审查结论、S3 分工文档 12/02 行。
+
+### 6.2 S4 块 COW 口径裁决（T0 · 2026-12-10 落盘，2026-12-12 补记）
+
+七项指标的**字段名、单位、采集点一律不改**。本裁决只处理 S4 按块复制带来的计数歧义与新增诊断量，落点依据 T1 规格 `docs/design/S4-01-块COW机制规格.md` §4 与 T2 实现 `runtime/context.py`（commit `122a64f`）。
+
+| 项 | S3 冻结口径 | S4 执行口径 | 归属与可比性 |
+| --- | --- | --- | --- |
+| `copy_count` | 写入且 `refs>1` 触发复制时 +1（对象级一次复制＝一次） | **口径不变**，仍按逻辑写事件计：`refs>1` 命中即 +1，一次写命中 k 个块也只记 1，不按块累加 | 七项指标；S3/S4 同口径可比。决议 B5 的 `logical_write_count` 是它的别名，不新增同义字段 |
+| `copy_bytes` | 整对象字节长度累加 | 按**实际复制块字节**累加（`copy_bytes += len(block.payload)`）；`cow-whole` 仍按整对象，与 S3 一致 | 七项指标；字段名/单位不变，但 S3 与 S4 语义不同，**`s3-` 与 `s4-` 必须分图，不得混算** |
+| `block_copy_count` | 无 | 新增诊断量：实际发生块复制的次数（一次写命中 k 块则 +k），`cow-whole` 记 0 | 只进 `detail.context_stats`，不进 `metrics` 七项主字段 |
+| `metadata_bytes` | 无 | 新增诊断量：块表元数据字节估计，`len(blocks) × 64 B` | 只进 `detail.context_stats`，不进 `metrics` 七项主字段 |
+| `peak_rss_mb` | openEuler 用 `resource.getrusage`；Windows 调试可用 `tracemalloc` 并标 `debug_tracemalloc` | **口径不变**。当前 `s4-20261210-220656.json` 为 Windows + Python 3.13.14 + `debug_tracemalloc` 调试数据，**非正式证据**；正式 S4 数据须在 openEuler + Python 3.11 用 `getrusage` 复验 | 字段名/单位不变；调试数据与正式数据分图，图注标 `data_source` |
+| `sched_overhead_pct` | CPU 耗时 / `makespan_ms` × 100 | 口径不变。当前 S4 三条策略的 COW 实验不采集调度耗时，JSON 写 0，**不得当作正式调度开销结论** | 同上，复验时按正式口径采 |
+
+补充约束：
+
+- S4 新增 `runs[].detail.cow_policy`（策略名）、`load_seq`（负载序列）、`block_size`（块大小）为诊断字段，不改 `baseline` / `load` / `metrics` 既有字段语义。当前实现由 `--baseline cow-whole|cow-two-seg|cow-block` 选择策略（见 S4-01 §5 v1.1 更正），`--block-size` 取 256/512/1024/2048/4096。
+- 两类负载（纯追加 / 通用随机修改）**必须分别报数据**，禁止只报其中一类；三方案跑完全相同的 offset 序列，只换策略开关。
+- `meta.data_source` 取值沿用 6.1：`runtime_v1_v2_real`（正式）、`debug_tracemalloc`（Windows 调试）。当前 S4 归档为后者。
+
+| 角色 | 确认 | 日期 |
+| --- | --- | --- |
+| 董博文（T0 冻结 / T1） | 七项字段不变；S4 计数歧义与诊断量按本裁决执行；调试数据不得充正式证据 | 2026-12-10 / 补记 2026-12-12 |
+| 陈苗苗（T2 实现） | 已按本裁决落地于 `runtime/context.py` 与 `bench/bench.py`，18 条 `s4-` 归档字段一致 | 2026-12-10（`122a64f`） |
+| 栾诗童（T3 采集） | ＿＿＿＿（正式环境复验后签名） | ＿＿＿＿ |
+
+依据：老师 12/06 指导意见 → `docs/design/S4-COW路线决议-块粒度主线.md`；`docs/design/S4-01-块COW机制规格.md` §4；S4 分工文档 12/10 行；T2 提交 `122a64f`。
