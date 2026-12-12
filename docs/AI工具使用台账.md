@@ -22,8 +22,8 @@
 
 | 2026-12-09 | 董博文 | WorkBuddy Agent（Claude） | S4 T1 块 COW 机制规格 S4-01 + 契约① v2 offset 变更登记 | 把决议定性口径落成可实现规则：裁决块表用标准库 dict[int,_Block] 稀疏映射（附不采用 array 的四维理由）；定死两类负载 offset 序列并用标准库随机生成对拍值；消歧 logical_write_count/block_copy_count/block_count 三处命名冲突；契约①第 4 节加 S4 扩展提示、第 7 节追加 v2 变更行（加参不改语义、S3 数据可比性说明） | 约 60% | 约 40% | 块表 dict 选型及理由、两类负载基底取 L2、offset 对拍序列、计数口径三处冲突的裁决、契约 v2 兼容性边界由本人给定并逐条校对；结构化起草与对拍计算由工具完成，本人 review 后单独 commit。核心 commit：f090cc9 |
 
-| 2026-12-12 | 董博文 | WorkBuddy Agent（Claude） | 契约② §6.2 S4 块 COW 口径裁决 + S4-01 v1.1 开关名更正 | 按 T1 规格 §4 与 T2 落地 122a64f 追加契约②变更记录：copy_count 保持逻辑写事件口径、copy_bytes 按实际复制块字节、block_copy_count/metadata_bytes 归诊断量、s3-/s4- 分图、debug_tracemalloc 不得充正式证据；并把 S4-01 §5 的 --cow-policy 更正为实际 CLI --baseline cow-* | 约 55% | 约 45% | 七项字段不变、计数歧义归属、分图规则、调试数据边界由本人裁决并逐条核对 T2 实现；结构化起草由工具完成，本人 review 后单独 commit。核心 commit：待回填 |
-| 2026-12-12 | 董博文 | WorkBuddy Agent（Claude） | S4-02 块 COW 设计实现文档 v1（T1 集成叙述） | 把三方案设计/实现映射、B1–B5 与 C1–C5 关系、计数口径、两类负载实测数字、5 档块粒度敏感性、同类工作复制粒度维度、论文叙事与证据缺口连成答辩线；数字取 s4-20261210-220656.json，缺口显式列为 T3 待补 | 约 50% | 约 50% | 创新点叙事、不变量优先级、两类负载读法、U 型权衡解释、AIOS 粒度对比边界由本人给定并校对；结构化起草与数字摘录由工具完成，本人 review 后单独 commit。核心 commit：待回填 |
+| 2026-12-12 | 董博文 | WorkBuddy Agent（Claude） | 契约② §6.2 S4 块 COW 口径裁决 + S4-01 v1.1 开关名更正 | 按 T1 规格 §4 与 T2 落地 122a64f 追加契约②变更记录：copy_count 保持逻辑写事件口径、copy_bytes 按实际复制块字节、block_copy_count/metadata_bytes 归诊断量、s3-/s4- 分图、debug_tracemalloc 不得充正式证据；并把 S4-01 §5 的 --cow-policy 更正为实际 CLI --baseline cow-* | 约 55% | 约 45% | 七项字段不变、计数歧义归属、分图规则、调试数据边界由本人裁决并逐条核对 T2 实现；结构化起草由工具完成，本人 review 后单独 commit。核心 commit：489045823bb70f8fc0b91288ff95d89095a093ec |
+| 2026-12-12 | 董博文 | WorkBuddy Agent（Claude） | S4-02 块 COW 设计实现文档 v1（T1 集成叙述） | 把三方案设计/实现映射、B1–B5 与 C1–C5 关系、计数口径、两类负载实测数字、5 档块粒度敏感性、同类工作复制粒度维度、论文叙事与证据缺口连成答辩线；数字取 s4-20261210-220656.json，缺口显式列为 T3 待补 | 约 50% | 约 50% | 创新点叙事、不变量优先级、两类负载读法、U 型权衡解释、AIOS 粒度对比边界由本人给定并校对；结构化起草与数字摘录由工具完成，本人 review 后单独 commit。核心 commit：489045823bb70f8fc0b91288ff95d89095a093ec |
 
 填写规则：
 1. 一行一次使用；同一任务多次调用合并为一行。
