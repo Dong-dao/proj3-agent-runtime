@@ -25,7 +25,7 @@
 | 2026-12-12 | 董博文 | WorkBuddy Agent（Claude） | 契约② §6.2 S4 块 COW 口径裁决 + S4-01 v1.1 开关名更正 | 按 T1 规格 §4 与 T2 落地 122a64f 追加契约②变更记录：copy_count 保持逻辑写事件口径、copy_bytes 按实际复制块字节、block_copy_count/metadata_bytes 归诊断量、s3-/s4- 分图、debug_tracemalloc 不得充正式证据；并把 S4-01 §5 的 --cow-policy 更正为实际 CLI --baseline cow-* | 约 55% | 约 45% | 七项字段不变、计数歧义归属、分图规则、调试数据边界由本人裁决并逐条核对 T2 实现；结构化起草由工具完成，本人 review 后单独 commit。核心 commit：489045823bb70f8fc0b91288ff95d89095a093ec |
 | 2026-12-12 | 董博文 | WorkBuddy Agent（Claude） | S4-02 块 COW 设计实现文档 v1（T1 集成叙述） | 把三方案设计/实现映射、B1–B5 与 C1–C5 关系、计数口径、两类负载实测数字、5 档块粒度敏感性、同类工作复制粒度维度、论文叙事与证据缺口连成答辩线；数字取 s4-20261210-220656.json，缺口显式列为 T3 待补 | 约 50% | 约 50% | 创新点叙事、不变量优先级、两类负载读法、U 型权衡解释、AIOS 粒度对比边界由本人给定并校对；结构化起草与数字摘录由工具完成，本人 review 后单独 commit。核心 commit：489045823bb70f8fc0b91288ff95d89095a093ec |
 
-| 2026-12-14 | 董博文 | WorkBuddy Agent（Claude） | T0 集成把关：审查并合并 PR #1（S4/T3 openEuler 正式数据） | 走 GitHub API 审查 PR #1 的 7 个 JSON 共 33 条：核对七项字段、data_source=runtime_v1_v2_real、openEuler 6.6 + Python 3.11.6、按组 copy_bytes 一致性与 S4-01 冻结序列对拍；查看双轴 U 型图与四子图对比图；确认可合并后用 API rebase 合并，更新 S4-02 v1.1 证据闭环状态 | 约 35% | 约 65% | 合并判断、数据口径对拍与证据闭环结论由本人做主；API 查询与结构化整理由工具完成，本人逐项核对后 commit。核心 commit：待回填 |
+| 2026-12-14 | 董博文 | WorkBuddy Agent（Claude） | T0 集成把关：审查并合并 PR #1（S4/T3 openEuler 正式数据） | 走 GitHub API 审查 PR #1 的 7 个 JSON 共 33 条：核对七项字段、data_source=runtime_v1_v2_real、openEuler 6.6 + Python 3.11.6、按组 copy_bytes 一致性与 S4-01 冻结序列对拍；查看双轴 U 型图与四子图对比图；确认可合并后用 API rebase 合并，更新 S4-02 v1.1 证据闭环状态 | 约 35% | 约 65% | 合并判断、数据口径对拍与证据闭环结论由本人做主；API 查询与结构化整理由工具完成，本人逐项核对后 commit。核心 commit：eee01174e38e441f52fb5498b59ccba39f162490 |
 
 填写规则：
 1. 一行一次使用；同一任务多次调用合并为一行。
