@@ -122,15 +122,15 @@ S3-02 已声明与 AIOS 的边界（借职责划分思想、未复用源码/推�
 4. **参数严谨**：5 档块大小敏感性实验，U 型权衡，最优点有数据支撑。
 5. **边界清楚**：用户态逻辑 COW，不碰内核/推理栈，`s3-`/`s4-` 分图不混算。
 
-### 6.2 必须先补的证据缺口（G4 前）
+### 6.2 证据缺口与闭环状态（12/14 G4 更新）
 
-| # | 缺口 | 影响 | 责任 |
+| # | 缺口（v1 首版列） | 状态 | 证据 |
 | --- | --- | --- | --- |
-| 1 | S4 归档为 Windows + 3.13 + `debug_tracemalloc`，`makespan_ms`/`sched_overhead_pct` 全 0、`peak_rss_mb=0.003`、`recovery_ms`/`affected_tasks` 为 null | 只有 `copy_bytes` 维度可作证据；内存/调度/故障维度不可外推 | T3：openEuler + 3.11 用 `getrusage` 复验，正式数据另存 `s4-` 并在图注标 `data_source` |
-| 2 | 块粒度敏感性 5 档只有表格，无独立 `s4-` JSON、无双轴 U 型图 | G4「U 型图出图」未达成，答辩防守点缺可视化 | T3：15 条原始 JSON + 双轴图（左 `copy_bytes` 降 / 右 `metadata_bytes` 升，标最低点） |
-| 3 | 契约② T3 确认栏仍空 | 不影响字段名冻结，但正式复验后应补签 | T3 |
+| 1 | S4 归档为 Windows + 3.13 + `debug_tracemalloc`，内存维度不可外推 | **已闭环（12/13）** | 栾诗童 PR #1 合入 7 个正式 `s4-` JSON 共 33 条，`data_source=runtime_v1_v2_real`（33/33），openEuler 6.6 + Python 3.11.6，`peak_rss_mb` 用 `getrusage` 测得约 21.7 MB；七项字段齐全。原 Windows 归档保留为调试对照，不进正式图 |
+| 2 | 块粒度敏感性 5 档无独立 JSON、无双轴 U 型图 | **已闭环（12/13）** | `results/s4-20261213-1733*.json` 15 条 + `figures/s4-block-sensitivity.png`（双轴、左 `copy_bytes` 降 / 右 `metadata_bytes` 升、标最低点 5120 B）；三策略对比图 `figures/s4-cow-strategy-comparison.png` 四类子图带误差棒 |
+| 3 | 契约② T3 确认栏仍空 | **待签（不影响 G4 数据）** | 正式数据已出，请栾诗童在 `docs/contracts/results-schema.md` §6.2 确认栏补签 |
 
-> 这三项属 T3 实验与数据，不在本文范围；本文只负责把它们显式化，避免「S4 已闭环」的误述。
+> 12/12 首版列的 1、2 两项已由 PR #1（commit `2aeedcf`）补齐，T0 集成审查通过（33 条字段/口径/对拍值逐项核对），S4 实验证据链闭环；仅剩契约②签名一项行政收尾。`makespan_ms` / `sched_overhead_pct` 在 COW 对照实验中仍为 0（不采集调度耗时），`recovery_ms` / `affected_tasks` 为 null（未注入故障），符合契约②「未采集写 null」而非缺失。
 
 ---
 
@@ -139,6 +139,7 @@ S3-02 已声明与 AIOS 的边界（借职责划分思想、未复用源码/推�
 | 版本 | 日期 | 变更 | 说明 |
 | --- | --- | --- | --- |
 | v1 | 2026-12-12 | 首版：三方案设计与实现映射、B1–B5 与 C1–C5 关系、口径契约、两类负载实测、5 档敏感性、同类工作粒度维度、论文叙事与证据缺口 | T1 集成叙述，基于 S4-01 v1.1 与 `122a64f` 实测；核心抽象由本人 review 后单独 commit |
+| v1.1 | 2026-12-14 | §6.2 更新证据闭环状态：PR #1 合入后正式复验与 U 型图两项已闭环，仅剩契约②签名 | 依据 commit `2aeedcf`（33 条正式数据 + 两图 + 实验草稿），T0 集成审查通过 |
 
 ---
 
