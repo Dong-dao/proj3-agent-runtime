@@ -17,6 +17,15 @@
 reclaimed_handles（经 AgentTable.stats() 导出，供 Observer / results.json 采集）。
 """
 
+# ===== 借鉴声明（S5 / T2 复核 2026-12-17）=====
+# 机制思想来自 OS 经典抽象（一等公民 / 进程状态机、CFS/EEVDF 调度、写时复制）与
+# AIOS（Mei et al., arXiv:2403.16971）公开的「Agent 资源职责分层 + 集中调度」思想；
+# AIOS 仅只读其摘要与公开正文，未复用其源码 / SDK / 架构图 / 实验数据，
+# 不接真实大模型推理栈、不改内核。与 AIOS 的粒度对比只做定性边界
+# （AIOS 粒度服务推理可中断，本项目粒度服务拷贝更省），不做数字对比。
+# 详见 docs/design/S3-02-同类工作对比.md。
+# ===== 借鉴声明结束 =====
+
 from __future__ import annotations
 
 import logging
