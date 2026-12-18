@@ -1,0 +1,49 @@
+proj3-agent-runtime
+Copyright 2026 Dong Bowen, Chen Miaomiao, Luan Shitong
+
+This product includes software developed for the 2026 OS Regional
+Competition (proj3: Agent Runtime) by the authors listed above.
+
+Licensed under the Apache License, Version 2.0. See LICENSE for details.
+Documentation is licensed under CC BY-SA 4.0 unless otherwise noted.
+
+------------------------------------------------------------------------
+Third-party acknowledgements and attribution
+------------------------------------------------------------------------
+
+This project does NOT vendor, copy, or redistribute any third-party source
+code. The following works were consulted as background only; no code,
+architecture diagrams, experimental data, or SDK components were reused.
+
+1) AIOS: LLM Agent Operating System
+   Authors: Mei, K., Zhu, X., Xu, W., et al.
+   Identifier: arXiv:2403.16971, 2024
+   URL: https://arxiv.org/abs/2403.16971
+   Nature of use: public abstract and publicly available paper text were
+   read only. We borrowed high-level ideas about separating agent-resource
+   responsibilities and centralising request queues. We did NOT reuse AIOS
+   source code, SDK, system-call tables, architecture figures, or results.
+   Our context-copy granularity work is an independent user-space design;
+   we do not compare performance numbers with AIOS.
+
+   Declaration locations: a header note in each runtime/*.py module and
+   docs/design/S3-02-同类工作对比.md (section 5), S5-02-论文初稿.md
+   (section 2).
+
+2) Python standard library
+   Used under the Python Software Foundation License. No third-party
+   runtime dependency is introduced; requirements.lock pins development
+   tools only (pytest, matplotlib, numpy).
+
+3) openEuler 24.03 LTS SP3 / Linux 6.6
+   Platform used for formal experiments. No kernel source or binary is
+   redistributed. We only record version and environment screenshots.
+
+------------------------------------------------------------------------
+AI-assisted development
+------------------------------------------------------------------------
+
+Core abstractions (state machine, mechanism mapping, scheduling policy,
+block-COW invariants and experiment design) were reviewed and committed by
+the team lead. Use of AI assistance is recorded truthfully in
+docs/AI工具使用台账.md, including generated/manual-edit ratios.
