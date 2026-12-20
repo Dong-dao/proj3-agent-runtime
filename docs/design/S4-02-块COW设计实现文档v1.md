@@ -127,7 +127,7 @@ S3-02 已声明与 AIOS 的边界（借职责划分思想、未复用源码/推�
 | # | 缺口（v1 首版列） | 状态 | 证据 |
 | --- | --- | --- | --- |
 | 1 | S4 归档为 Windows + 3.13 + `debug_tracemalloc`，内存维度不可外推 | **已闭环（12/13）** | 栾诗童 PR #1 合入 7 个正式 `s4-` JSON 共 33 条，`data_source=runtime_v1_v2_real`（33/33），openEuler 6.6 + Python 3.11.6，`peak_rss_mb` 用 `getrusage` 测得约 21.7 MB；七项字段齐全。原 Windows 归档保留为调试对照，不进正式图 |
-| 2 | 块粒度敏感性 5 档无独立 JSON、无双轴 U 型图 | **已闭环（12/13）** | `results/s4-20261213-1733*.json` 15 条 + `figures/s4-block-sensitivity.png`（双轴、左 `copy_bytes` 降 / 右 `metadata_bytes` 升、标最低点 5120 B）；三策略对比图 `figures/s4-cow-strategy-comparison.png` 四类子图带误差棒 |
+| 2 | 块粒度敏感性 5 档无独立 JSON、无双轴 U 型图 | **已闭环（12/13）** | `results/s4-20261213-1733*.json` 15 条 + `figures/s4-block-sensitivity.png`（双轴、左 `copy_bytes` 降 / 右 `metadata_bytes` 升、标最低点 5120 B）；三策略对比图 `figures/s4-cow-strategy-comparison.png` 为 2×2 四子图（纯追加/随机修改 × `copy_bytes`/`peak_rss_mb`），带误差棒 |
 | 3 | 契约② T3 确认栏仍空 | **不列入待办（12/14 用户裁决）** | 用户明确契约签名不需要；确认栏留空不影响字段冻结与数据可比性，S5/S6 不再安排签名催收 |
 
 > 12/12 首版列的 1、2 两项已由 PR #1（commit `2aeedcf`）补齐，T0 集成审查通过（33 条字段/口径/对拍值逐项核对），S4 实验证据链闭环；第 3 项契约②签名经 12/14 用户裁决不需要，不再作为收尾事项。`makespan_ms` / `sched_overhead_pct` 在 COW 对照实验中仍为 0（不采集调度耗时），`recovery_ms` / `affected_tasks` 为 null（未注入故障），符合契约②「未采集写 null」而非缺失。
