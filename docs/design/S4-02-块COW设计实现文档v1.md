@@ -91,8 +91,8 @@ S4 要回答的问题：**复制的最小单位能不能从「对象」降到「
 | `metadata_bytes` | 3072 | 1536 | 768 | 384 | 384 |
 
 - `copy_bytes` 单调不减、`metadata_bytes` 单调不增，呈 **U 型权衡**：块越小命中块越少、拷贝越省，但块表条目越多；块越大退化到接近整对象复制。
-- 这组数字验证了老师「太大退化整对象、太小元数据上升」的预判；最优档需按总内存口径选，当前调试口径下 256 B 拷贝最低但元数据最高，**正式最优档待 openEuler + `getrusage` 复验后定**（对应 G4 风险 C3/C6）。
-- 交付缺口：该表目前只在 T2 落地说明 §5，**独立 `s4-` 归档 JSON 与双轴 U 型图未落盘**，属 T3 待补（见 §6）。
+- 这组数字验证了老师「太大退化整对象、太小元数据上升」的预判；按「复制量 + 估算元数据量」合计，**512 B 档最低（5120 B）**，已在 openEuler + `getrusage` 正式数据（PR #1 合入）复验确认，与双轴 U 型图 `figures/s4-block-sensitivity.png` 标注最低点一致（详见 S5-01 §4）。`metadata_bytes` 为 `len(blocks) × 64 B` 估算量，非 `getrusage` 实测；结论限定在本次固定负载与五档候选，不外推。
+- 交付状态：独立 `s4-` 归档 JSON（33 条，`data_source=runtime_v1_v2_real`）与双轴 U 型图 `figures/s4-block-sensitivity.png` 已由 PR #1 落盘，T3 待补项已闭环；`debug_tracemalloc` 归档只作实现侧复跑留证，不进正式图（见 S5-01 §5）。
 
 ---
 
