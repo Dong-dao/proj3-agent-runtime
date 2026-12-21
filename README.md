@@ -36,7 +36,7 @@ proj3-agent-runtime/
 ├── results/            # s1-/s3-/s4- 原始 JSON，只追加不覆盖
 ├── figures/            # 对比图输出
 ├── requirements.lock   # 钉版依赖（pytest / matplotlib / numpy）
-├── run_all.sh / run_all.bat  # 一键复现（六步）
+├── run_all.sh / run_all.bat  # 一键复现（八步：S3 三基线 + S4 三策略）
 ├── LICENSE / NOTICE    # Apache-2.0 与第三方声明
 ├── README.md
 └── CONTRIBUTING.md
@@ -80,7 +80,7 @@ Windows 本机锁定 Python 3.11（`.venv311/Scripts/python.exe`）；openEuler 
 # S4 三方案 COW（cow-whole,cow-two-seg,cow-block）
 .venv311/Scripts/python.exe bench/bench.py --baseline cow-whole,cow-two-seg,cow-block --repeat 3 --out results/s4-<日期>.json
 
-# 一键复现（六步：venv→lock→pytest→bench→json.tool→plot）
+# 一键复现（八步：venv→lock→pytest→S3 bench→S3 json.tool→S3 plot→S4 bench→S4 json.tool）
 PY311=.venv311/Scripts/python.exe bash run_all.sh
 ```
 
@@ -96,6 +96,12 @@ PY311=.venv311/Scripts/python.exe bash run_all.sh
 | 实验分析（S3） | `docs/design/S3-实验分析与结果讨论.md` |
 | 正式数据 | `results/s3-*.json`（27 条）、`results/s4-20261213-*.json`（33 条）；`s3-`/`s4-` 分图不混算 |
 | 图 | `figures/s3-*.png`、`figures/s4-cow-strategy-comparison.png`、`figures/s4-block-sensitivity.png` |
+
+## 演示视频
+
+- 文件：`S5-proj3-演示视频-第二版.mp4`
+- 百度网盘：https://pan.baidu.com/s/1-pQrBz9bhnGRoGCe8j0eyw?pwd=4zmh （提取码：`4zmh`）
+- 分镜与旁白：`docs/design/S5-T1-视频分镜与旁白脚本终稿.md`（环境 / 三基线实跑 / COW 策略对比 / 块粒度 U 型图四画面）。
 
 ## 协议
 
